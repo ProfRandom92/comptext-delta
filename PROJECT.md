@@ -27,3 +27,7 @@ Compy integrates; independent audit checked prior evidence/license and validatio
 ## Delta receipt portability
 
 The standalone Node verifier now recomputes state, evidence selection, and the complete v1 trace from the original source. Python and Node produced 77 byte-identical receipts in the checked synthetic family on ProfRandom (Node 24.16.0 and Python 3.12.10). The fixed receipt and head exercise the Node path without Python. Tampering, changed source, untrusted head, duplicate JSON members, invalid input and noncanonical receipt bytes are rejected. This does not establish portability to other platforms or signed provenance. Next: independently repeat a clean-checkout handoff and compare time, files read, and interventions against a free-form handoff.
+
+## No-chat handoff
+
+The [handoff pilot](docs/handoff-pilot.md) reproduced the pinned synthetic receipt in two fresh agent sessions with no manual intervention. It does not show a measurable format advantage. Keep the compact checklist; next try intentionally incomplete or stale handoffs with an explicit stop condition, before automating transport.
