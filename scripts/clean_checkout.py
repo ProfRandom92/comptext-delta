@@ -20,9 +20,9 @@ ENV.pop("PYTHONPATH",None)
 ENV.pop("PYTHONHOME",None)
 
 
-def run(args, cwd, capture=False, check=True):
+def run(args, cwd, capture=False, check=True, env=ENV):
     return subprocess.run([str(x) for x in args], cwd=cwd,
-                          env=ENV, check=check, capture_output=capture, timeout=180)
+                          env=env, check=check, capture_output=capture, timeout=180)
 
 
 def main():
@@ -46,8 +46,13 @@ def main():
         run([sys.executable,"-B","scripts/repo_guard.py"],source)
         if not args.skip_regression:
             run([sys.executable,"-B","scripts/validate.py","all"],source)
-        run([sys.executable,"-B","-m","pip","wheel","--no-build-isolation","--no-deps",
-             "--wheel-dir",base/"dist","."],source)
+        epoch = run(["git", "show", "-s", "--format=%ct", actual],
+                    source, True).stdout.decode("ascii").strip()
+        if not re.fullmatch(r"[0-9]{1,10}", epoch) or not 315532800 <= int(epoch) < 4354819200:
+            raise RuntimeError("commit timestamp is outside the supported ZIP range")
+        build_env = dict(ENV, SOURCE_DATE_EPOCH=epoch)
+        run([sys.executable,"-B","-m","pip","wheel","--no-index","--no-build-isolation","--no-deps",
+             "--wheel-dir",base/"dist","."],source,env=build_env)
         wheel,=list((base/"dist").glob("comptext_delta-*.whl"))
         target=base/"installed"
         venv.EnvBuilder(with_pip=False).create(target)
@@ -136,7 +141,11 @@ def main():
         if rejected.returncode != 2 or rejected.stdout or b"status: rejected" not in rejected.stderr:
             raise RuntimeError("installed strict command accepted missing origin")
         run([binary/("comptext-delta"+suffix),"--help"],base,True)
-        print(json.dumps({"revision":actual,"wheel":wheel.name,
+        print(json.dumps({"build_receipt_schema":"comptext.delta.local-wheel-build.v1",
+                          "source_date_epoch":int(epoch),
+                          "python_version":sys.version.split()[0],
+                          "build_tools":{name:version(name) for name in sorted(PINNED)},
+                          "revision":actual,"wheel":wheel.name,
                           "wheel_sha256":sha256(wheel.read_bytes()).hexdigest(),
                           "installed_origin_verified":True,"witness":"standard-hours",
                           "installed_decision_missing_origin_rejected":True,

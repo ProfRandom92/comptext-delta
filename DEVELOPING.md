@@ -29,8 +29,14 @@ objects into a new temporary directory, verifies the clean revision, scans
 tracked blobs, runs tests, builds offline, installs into a fresh venv and runs
 an installed strict sender/receiver E2E outside the source checkout. It
 requires the pinned build tools already available; there is no network
-installation in the validation. This is reproducibility of the workflow, not
-a claim that separate wheel archives have identical bytes.
+installation in the validation. The Wheel build fixes `SOURCE_DATE_EPOCH` to
+the checked-out commit's committer timestamp, not the wall clock or the caller's
+environment. The final JSON records the revision, effective epoch, build tools,
+Python version, and SHA-256 of the full Wheel before the temporary files are
+removed. A SHA-256 is byte evidence, not a signature, release attestation,
+or authority. Matching hashes from independent offline runs demonstrate local
+reproducibility for that commit and toolchain, not cross-platform guarantees.
+Archive member equality alone is not full Wheel byte equality.
 
 ## CI, review and privacy
 
