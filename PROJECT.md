@@ -184,3 +184,8 @@ Next: compare a status-only local interface to a simple pinned manifest.
 compiler projection tied 12/12 on immutable status queries; the direct
 version had materially lower measured in-process cost. No new MCP surface.
 Next: test a multi-revision workflow against an equally maintained manifest.
+
+[CTD-DOG-005](docs/multirevision-status-results.md): direct bitemporal manifest
+and replay projection tied 54/54 and five logical edits on synthetic corrections
+and retractions. No status-only API promotion. Next compare version-coherent
+evidence under equal, independently verifiable source information.
