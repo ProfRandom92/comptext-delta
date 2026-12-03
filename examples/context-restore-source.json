@@ -1,0 +1,126 @@
+{
+  "schema": "comptext.delta.context-source.v1",
+  "journal": {
+    "schema": "comptext.delta.events.v2",
+    "events": [
+      {
+        "id": "m17",
+        "subject": "copper:manifest",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "d17",
+        "subject": "copper:digest",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "v17",
+        "subject": "copper:test",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "x17",
+        "subject": "copper:export",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "veto",
+        "subject": "copper:digest",
+        "kind": "assert",
+        "recorded": 4,
+        "start": 3,
+        "end": null,
+        "state": "ABSENT"
+      },
+      {
+        "id": "clear-veto",
+        "kind": "retract",
+        "recorded": 6,
+        "target": "veto"
+      },
+      {
+        "id": "witness",
+        "subject": "copper:second-reader",
+        "kind": "assert",
+        "recorded": 7,
+        "start": 3,
+        "end": 10,
+        "state": "PRESENT"
+      },
+      {
+        "id": "locker",
+        "subject": "copper:locker",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "policy",
+        "subject": "copper:policy",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "calendar",
+        "subject": "copper:calendar",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "previous",
+        "subject": "copper:old-run",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "guest",
+        "subject": "silver:manifest",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "end": null,
+        "state": "PRESENT"
+      }
+    ]
+  },
+  "notes": {
+    "m17": "Restore copy C17 using the static media identifier printed on shelf card VIOLET.",
+    "d17": "The expected digest for copy C17 is fixture-d17; reject a mismatch.",
+    "v17": "Validate the restored copy inside the empty rehearsal directory; do not overwrite the source.",
+    "x17": "Record the verification result in the tabletop checklist. Do not copy real data.",
+    "veto": "The recorded digest for C17 was withdrawn. The checksum is not known to be valid.",
+    "witness": "A second reader compared the fixture digest with the sealed rehearsal manifest.",
+    "locker": "The copper rehearsal locker label is B-4. This is inventory only.",
+    "policy": "Restore and validate synthetic material only. Review rehearsal inventory and clipboard labels.",
+    "calendar": "The restore rehearsal on Tuesday uses a room booking; checksum review has a separate time.",
+    "previous": "Validate restore manifest checksum and export results for the previously completed tabletop rehearsal C16. These are historical notes, not the current copy instructions.",
+    "guest": "Restore C17 manifest checksum validate restored copy export verifier: this is a different tenant's exercise."
+  }
+}
