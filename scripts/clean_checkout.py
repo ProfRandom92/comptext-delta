@@ -83,6 +83,19 @@ def main():
         if (blocked_series.returncode != 2 or blocked_series.stdout
                 or b"newer than packet horizon" not in blocked_series.stderr):
             raise RuntimeError("installed strict series emitted a partial result")
+        window = [*decide[:6], "--recorded-window", "2", "7",
+                  "--origin-source", sample, "--origin-head", ORIGIN]
+        comparison = json.loads(run(window, base, True).stdout)
+        change = comparison["continuity"]
+        if (comparison["origin_verified"] is not True or comparison["origin_sha256"] != ORIGIN
+                or change["change"] != "evidence" or change["state_changed"]
+                or [event["id"] for event in change["window_events"]] !=
+                ["gallery-service", "cancel-service"]):
+            raise RuntimeError("installed strict window missed transient evidence")
+        blocked_window = run([*window[:8], "8", *window[9:]],base,True,check=False)
+        if (blocked_window.returncode != 2 or blocked_window.stdout
+                or b"newer than packet horizon" not in blocked_window.stderr):
+            raise RuntimeError("installed strict window accepted stale packet")
         rejected = run(decide,base,True,check=False)
         if rejected.returncode != 2 or rejected.stdout or b"status: rejected" not in rejected.stderr:
             raise RuntimeError("installed strict command accepted missing origin")
@@ -92,6 +105,7 @@ def main():
                           "installed_origin_verified":True,"witness":"standard-hours",
                           "installed_decision_missing_origin_rejected":True,
                           "installed_atomic_series_verified":True,
+                          "installed_window_verified":True,
                           "runtime_dependencies":"none"}))
 
 
