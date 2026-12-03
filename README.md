@@ -130,6 +130,36 @@ node tools/verify-intervals.mjs examples/intervals.receipt.json examples/interva
 
 For a Git-pinned **V1** handoff, use `node tools/verify-handoff.mjs --revision PINNED_GIT_SHA --head TRUSTED_RECEIPT_SHA --receipt examples/synthetic.receipt.json --source examples/synthetic.json`. It checks the exact local revision and reads evidence from its committed blobs, not mutable working-tree paths. It does not check remote freshness.
 
+### Compare two independently pinned source snapshots
+
+Use the full V2 source files, not handoff packets or receipts. Supply each
+canonical source SHA-256 from a separate trusted reference. These are hashes
+of the validated event rows sorted by ID and encoded by Delta's canonical JSON,
+not raw file hashes and not receipt heads. The two references may match if only
+the knowledge cutoff advances.
+
+With the museum variables from the quickstart, try a cutoff-only change:
+
+~~~powershell
+python -B -m comptext_delta.snapshots $source $source --old-sha256 $anchor --new-sha256 $anchor --subject museum:meteorite --effective 13 --before 2 --after 7
+~~~
+
+The installed equivalent is `comptext-delta-compare`. For two versions, pass the
+old and new paths and their respective trusted hashes. This example reports:
+
+| Field | What it means | Museum example |
+| --- | --- | --- |
+| `sources_changed` | Canonical full journals differ, ignoring formatting and row order. | `false` |
+| `prior_history` | Added, removed or modified applicable IDs at the **old** knowledge cutoff. | All three lists empty. |
+| `window_events` | Applicable events from the **new** journal, after the old cutoff through the new one. | `gallery-service`, then `cancel-service`. |
+| `before` / `after` | Winning state and witness, old then new, at a fixed effective date. | Both `PRESENT`, witness `standard-hours`. |
+
+Invalid pins, malformed sources or reversed cutoffs produce exit code 2 with no
+JSON. This checks equality against supplied references, not source identity,
+authorship, permission, or whether the records reflect reality. A prior-history
+change is not an accusation of tampering. The comparison schema is CLI-only;
+the dashboard imports the separate single-source window export above.
+
 ## Trust model
 
 **A matching hash is not an identity, signature, or authorization.** A packet can be internally valid yet omit a relevant assertion or retraction. Strict receiving requires an authorized full source and its canonical digest, obtained independently of the packet. It recomputes the expected projection and refuses a mismatch. Do not copy a digest from an untrusted artifact and treat it as trusted.

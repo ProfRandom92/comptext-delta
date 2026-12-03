@@ -21,7 +21,7 @@ Create a fresh venv and run its Python with
 `-m pip install --no-index --no-deps dist/comptext_delta-0.1.0-py3-none-any.whl`.
 The installed console names include `comptext-delta`,
 `comptext-delta-intervals`, `comptext-delta-mcp`, `comptext-delta-handoff`,
-`comptext-delta-receive` and `comptext-delta-continuity`.
+`comptext-delta-receive`, `comptext-delta-continuity` and `comptext-delta-compare`.
 
 For the canonical verification, run
 `python -B scripts/clean_checkout.py FULL_COMMIT_SHA`. It clones local Git

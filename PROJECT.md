@@ -133,3 +133,12 @@ verification, use --require-origin, the full source and its independently
 obtained hash. The offline dashboard can open receipts and receiver exports.
 An imported verification claim is labeled as reported, not independently
 verified by the dashboard. Rejected files clear the previous result.
+
+## Two-source comparison
+CTD-SNAP-001 and CTD-SNAP-002 motivated a local CLI with two independently
+supplied full-source digests. Source-hash changes, changes in previously visible
+scope, and events visible after the old cutoff are separate facts. The contract
+does not imply identity, authorization, semantic equivalence, or completeness
+outside the declared source files. The seven trail vectors cover the second
+synthetic domain; the installed example uses two museum snapshots and checks
+old and new state witnesses. See the [usage example](README.md#compare-two-independently-pinned-source-snapshots).
