@@ -68,10 +68,22 @@ the day-4 `gallery-service` assertion and its day-7 retraction, in that order. T
 window is open at the start and closed at the end: `(before, after]`. It covers one
 subject and effective date within one verified source snapshot, not updates to
 a different snapshot. Both cutoffs must fit the packet horizon. Projection
-heads are not full-source heads. The window is a separate JSON schema
-(`comptext.delta.scoped-window.v1`), not a dashboard import.
+heads are not full-source heads. To save and inspect this window:
 
-For a demo of the offline explorer, open [dashboard/index.html](dashboard/index.html) locally and choose [the included V2 receipt](examples/intervals.receipt.json). For your own output, save the JSON result from the single-cutoff `--recorded 7` command and open it in the explorer. The series and window outputs are not supported as direct imports.
+~~~powershell
+$window = Join-Path $work 'museum.window.json'
+$report = python @decide @scope --recorded-window 2 7
+if ($LASTEXITCODE -ne 0) { throw 'Window verification failed' }
+New-Item -ItemType File -Path $window -Value $report -ErrorAction Stop | Out-Null
+~~~
+
+Open [dashboard/index.html](dashboard/index.html) locally and select the new JSON
+file. The explorer shows both cutoffs, the event order, and any retraction target.
+It checks the import shape, not the claimed origin or hashes. The view displays
+at most the first 100 events; the exported JSON is unchanged.
+
+You can also open [the included V2 receipt](examples/intervals.receipt.json) or a
+single-cutoff receiver export. Multi-line series (NDJSON) are not supported.
 
 ## Interfaces
 

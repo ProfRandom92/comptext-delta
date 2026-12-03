@@ -196,3 +196,71 @@ test('real verified MCP handoff reaches the offline dashboard', async t=>{
   assert.match(elements.status.textContent,/Quellenpr\u00fcfung laut Export.*nicht unabh\u00e4ngig verifiziert/);
   assert.match(elements.view.visibleText,/"PRESENT".*"standard-hours"/);
 });
+
+test('real strict window explains matching endpoints without claiming local verification', async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'delta-window-dashboard-'));
+  const packet=join(dir,'museum.packet.json');
+  t.after(()=>{if(existsSync(packet))unlinkSync(packet);rmdirSync(dir)});
+  const python=process.env.PYTHON||'python';
+  const source='examples/museum.json', scope=['--subject','museum:meteorite','--effective','13'];
+  const anchor='c01202d6f74c3a50771f3fec1815a39f8bf799fc40aa08ef4df14b64e89556ca';
+  const run=args=>spawnSync(python,['-B',...args],{encoding:'utf8',timeout:15000});
+  const sent=run(['-m','comptext_delta.handoff',source,...scope,'--through','7']);
+  assert.equal(sent.status,0,sent.error?.message||sent.stderr);
+  writeFileSync(packet,sent.stdout,'utf8');
+  const compare=(start,end)=>run(['-c',
+    'from comptext_delta.receive import decision_main; raise SystemExit(decision_main())',
+    packet,...scope,'--recorded-window',start,end,'--origin-source',source,'--origin-head',anchor]);
+
+  const result=compare('2','7');
+  assert.equal(result.status,0,result.stderr);
+  const {elements,pick}=harness();
+  await pick(fixture(result.stdout,'museum-window.json'));
+  assert.equal(elements.view.hidden,false);
+  assert.match(elements.status.textContent,/Zeitfenster.*Quellenpr\u00fcfung laut Export.*nicht unabh\u00e4ngig verifiziert/);
+  assert.match(elements.view.visibleText,/Zustand unver\u00e4ndert.*Belege ge\u00e4ndert/);
+  assert.match(elements.view.visibleText,/Vorher.*2.*PRESENT.*standard-hours.*Nachher.*7.*PRESENT.*standard-hours/);
+  assert.match(elements.view.visibleText,/Tag 4.*Meldung.*gallery-service.*Tag 7.*Widerruf.*cancel-service.*gallery-service/);
+  assert.match(elements.view.visibleText,/Quellhash laut Export/);
+  assert.doesNotMatch(elements.view.visibleText,/Flight Recorder/);
+
+  const same=compare('7','7');
+  assert.equal(same.status,0,same.stderr);
+  await pick(fixture(same.stdout));
+  assert.match(elements.view.visibleText,/Keine Ereignisse in diesem Zeitfenster/);
+
+  const changed=compare('4','7');
+  assert.equal(changed.status,0,changed.stderr);
+  await pick(fixture(changed.stdout));
+  assert.match(elements.view.visibleText,/Zustand ge\u00e4ndert.*Vorher.*ABSENT.*Nachher.*PRESENT/);
+
+  const long=JSON.parse(result.stdout);
+  long.continuity.window_events=Array.from({length:101},(_,i)=>({
+    recorded:4, kind:'assert', id:'change-'+String(i).padStart(3,'0'),
+  }));
+  await pick(fixture(JSON.stringify(long)));
+  assert.match(elements.view.visibleText,/ersten 100 von 101/);
+  assert.match(elements.view.visibleText,/change-099/);
+  assert.doesNotMatch(elements.view.visibleText,/change-100/);
+
+  const stale=compare('2','8');
+  assert.equal(stale.status,2,stale.stderr);
+  assert.equal(stale.stdout,'');
+  for(const mutate of [
+    w=>{w.origin_verified='true'},
+    w=>{w.origin_sha256='0'.repeat(65)},
+    w=>{w.continuity.window_events.reverse()},
+    w=>{w.continuity.window_events[0].recorded=2},
+    w=>{w.continuity.window_events[1].target='<img>'},
+    w=>{w.continuity.change='state'},
+  ]){
+    await pick(fixture(result.stdout));
+    const data=JSON.parse(result.stdout); mutate(data);
+    await pick(fixture(JSON.stringify(data)));
+    assert.match(elements.status.textContent,/Abgelehnt/);
+    assert.equal(elements.view.hidden,true);
+    assert.equal(elements.view.children.length,0);
+  }
+  await pick(fixture(stale.stdout));
+  assert.match(elements.status.textContent,/Abgelehnt/);
+});

@@ -16,11 +16,14 @@ pre{padding:.8rem;background:#05091a;border-radius:.35rem}summary{cursor:pointer
 dd{margin:0;min-width:0}output{color:var(--gold);overflow-wrap:anywhere}
 .badge{display:inline-block;padding:.15rem .65rem;border:1px solid #46618b;border-radius:999px;color:var(--cyan);font-size:.82rem}
 .pairs{list-style:none;padding:0;display:grid;gap:.45rem}.pairs li{padding:.55rem .8rem;border-left:3px solid var(--gold);background:#05091a;overflow-wrap:anywhere}
+.window-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.75rem}
+.window-endpoint{padding:.75rem;border:1px solid #293e59;border-radius:.45rem;background:#05091a;min-width:0}
+.window-endpoint h3{margin:.25rem 0;color:var(--cyan);font-size:1rem}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}[hidden]{display:none}
 </style></head>
 <body><main><header><small>OFFLINE · THE INFINITE CONTEXT</small><h1>CompText Δ</h1>
 <p>Research Command Center: rekonstruierter Zustand, Belege und aufgezeichnete Verarbeitungsschritte.</p>
-<label for="receipt">Receipt (V1/V2) oder Receiver-Export als JSON öffnen · maximal 2 MiB</label>
+<label for="receipt">Receipt (V1/V2), Receiver-Export oder Zeitfenster als JSON öffnen · maximal 2 MiB</label>
 <input id="receipt" type="file" accept=".json,application/json">
 <output id="status" role="status">Keine Datei geladen.</output>
 <p class="muted">Diese lokale Ansicht zeigt gespeicherte Daten, keinen Live-Lauf. Sie prüft weder Hashes noch Aussagen in importierten Exporten. Für die Integritätsprüfung nutze den passenden CLI-Verifier mit einem unabhängigen Referenzhash.</p>
@@ -59,14 +62,93 @@ function check(r){
     throw new Error('V2-Widerrufsspur oder Zeitachsen fehlen oder sind ungültig.');
   return version;
 }
+const windowSchema='comptext.delta.scoped-window.v1';
+const sourceClaim='Quellenpr\u00fcfung laut Export; hier nicht unabh\u00e4ngig verifiziert.';
+const isHash=x=>typeof x==='string'&&x.length===64&&/^[a-f0-9]+$/.test(x);
+const isDay=x=>Number.isInteger(x)&&Math.abs(x)<=2147483647;
+const form=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>own(x,k));
+const limited=(rows,valid)=>Array.isArray(rows)&&rows.length<=5000&&rows.every(valid);
+function windowData(w){
+  const c=w.continuity;
+  const endpoint=e=>form(e,['recorded','state','witness','head'])&&isDay(e.recorded)&&
+    ['UNKNOWN','PRESENT','ABSENT','WITHDRAWN'].includes(e.state)&&isHash(e.head)&&
+    (e.state==='UNKNOWN'?e.witness===null:isId(e.witness));
+  const invalid=()=>{throw new Error('Ung\u00fcltiger Zeitfenster-Export.')};
+  if(!form(w,['schema','origin_verified','receipt_scope','origin_sha256','continuity'])||
+    w.origin_verified!==true||w.receipt_scope!=='scoped_projection'||!isHash(w.origin_sha256)||
+    !form(c,['schema','subject','effective','source_sha256','before','after','change',
+      'state_changed','witness_changed','evidence_added','evidence_removed','new_retractions','window_events'])||
+    c.schema!=='comptext.delta.continuity.v1'||!isId(c.subject)||!isDay(c.effective)||
+    !isHash(c.source_sha256)||!endpoint(c.before)||!endpoint(c.after)||c.before.recorded>c.after.recorded||
+    !limited(c.evidence_added,isId)||!limited(c.evidence_removed,isId)||
+    !limited(c.new_retractions,x=>form(x,['target','by'])&&isId(x.target)&&isId(x.by))||
+    !limited(c.window_events,x=>object(x)&&isId(x.id)&&isDay(x.recorded)&&
+      x.recorded>c.before.recorded&&x.recorded<=c.after.recorded&&
+      (x.kind==='assert'?form(x,['kind','id','recorded']):
+        x.kind==='retract'&&form(x,['kind','id','recorded','target'])&&isId(x.target))))invalid();
+  const state=c.before.state!==c.after.state, witness=c.before.witness!==c.after.witness;
+  const evidence=c.evidence_added.length+c.evidence_removed.length+c.new_retractions.length;
+  const change=state?'state':witness?'witness':evidence?'evidence':'none';
+  if(c.state_changed!==state||c.witness_changed!==witness||c.change!==change||
+    c.window_events.some((row,i,rows)=>i>0&&(row.recorded<rows[i-1].recorded||
+      (row.recorded===rows[i-1].recorded&&row.id<=rows[i-1].id))))invalid();
+  return c;
+}
+function renderWindow(w,c){
+  const s=add(view,'section');
+  add(s,'span','Zeitfenster V1').className='badge';
+  add(s,'h2','Was hat sich zwischen den Stichtagen ge\u00e4ndert?');
+  const label={
+    state:'Zustand ge\u00e4ndert.',
+    witness:'Zustand unver\u00e4ndert, Witness ge\u00e4ndert.',
+    evidence:'Zustand unver\u00e4ndert, Belege ge\u00e4ndert.',
+    none:'Zustand, Witness und Belege unver\u00e4ndert.',
+  };
+  add(s,'p',label[c.change]);
+  const scope=add(s,'dl');
+  field(scope,'Subjekt',c.subject);
+  field(scope,'G\u00fcltig am',String(c.effective));
+  const endpoints=add(s,'div');endpoints.className='window-grid';
+  for(const [name,e] of [['Vorher',c.before],['Nachher',c.after]]){
+    const card=add(endpoints,'div');card.className='window-endpoint';
+    add(card,'h3',name);
+    const facts=add(card,'dl');
+    field(facts,'Wissensstand',String(e.recorded));
+    field(facts,'Zustand',e.state);
+    field(facts,'Witness',e.witness??'Keiner');
+  }
+  add(s,'h2','Ereignisse im Zeitfenster ('+c.window_events.length+')');
+  add(s,'p','Erster Stichtag ausgeschlossen, letzter eingeschlossen.').className='muted';
+  if(!c.window_events.length)add(s,'p','Keine Ereignisse in diesem Zeitfenster.');
+  else{
+    const rows=add(s,'ol');rows.className='pairs';
+    for(const row of c.window_events.slice(0,100)){
+      const li=add(rows,'li');
+      add(li,'span','Tag '+row.recorded+' \u00b7 '+(row.kind==='assert'?'Meldung: ':'Widerruf: '));
+      add(li,'code',row.id);
+      if(row.kind==='retract'){add(li,'span',' hebt auf: ');add(li,'code',row.target)}
+    }
+    if(c.window_events.length>100)add(s,'p','Die ersten 100 von '+c.window_events.length+
+      ' Ereignissen werden angezeigt. Die JSON-Datei enth\u00e4lt die vollst\u00e4ndige Liste.');
+  }
+  const commitments=add(s,'details');
+  add(commitments,'summary','Hashes laut Export');
+  const hashes=add(commitments,'dl');
+  field(hashes,'Quellhash laut Export',w.origin_sha256);
+  field(hashes,'Hash der Projektionsdaten',c.source_sha256);
+  field(hashes,'Paket-Head vorher',c.before.head);
+  field(hashes,'Paket-Head nachher',c.after.head);
+}
 function inspect(value){
+  if(object(value)&&value.schema===windowSchema)
+    return {window:value,continuity:windowData(value),version:'Zeitfenster V1',message:sourceClaim};
   if(object(value)&&value.schema==='comptext.delta.scoped-result.v1'){
     if(value.receipt_scope!=='scoped_projection'||typeof value.origin_verified!=='boolean'||
       !object(value.receipt)||value.receipt.schema!=='comptext.delta.receipt.v2')
       throw new Error('Ung\u00fcltiger Receiver-Export.');
     const r=value.receipt;
     const message=value.origin_verified
-      ? 'Quellenpr\u00fcfung laut Export; hier nicht unabh\u00e4ngig verifiziert.'
+      ? sourceClaim
       : 'Nur Paket-Replay; Originalquelle nicht best\u00e4tigt. Integrit\u00e4t ungepr\u00fcft.';
     return {r,version:check(r),message};
   }
@@ -126,8 +208,10 @@ file.addEventListener('change',async()=>{
     if(f.size>2097152)throw new Error('Datei ist größer als 2 MiB.');
     const contents=await f.text();
     if(seq!==pick)return;
-    const {r,version,message}=inspect(JSON.parse(contents));
-    render(r,version);
+    const answer=inspect(JSON.parse(contents));
+    const {r,version,message}=answer;
+    if(answer.window)renderWindow(answer.window,answer.continuity);
+    else render(r,version);
     view.hidden=false;
     statusLine.textContent='Geladen: '+f.name+' \u00b7 '+version+
       (message?' \u00b7 '+message:' erkannt, Integrit\u00e4t ungepr\u00fcft.');
