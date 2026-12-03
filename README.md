@@ -6,226 +6,136 @@
 
 **COMPY ∞ — Guardian of Knowledge**
 
-[Brand guidelines](BRAND_GUIDELINES.md) · [Logos and mascot](BRAND_GUIDELINES.md#assets) · [Agent branding skill](skills/comptext-branding/SKILL.md)
+**Reconstruct what was true, what was known at the time, and which records support the answer.** CompText Δ is a model-independent, offline toolkit for bitemporal replay and verifiable handoffs.
 
-Model-independent, offline temporal replay with deterministic evidence selection. First use case: answer “what did we know about this item as of two cutoffs?” and hand a verifiable receipt to another agent.
+[Quickstart](#quickstart) · [Interfaces](#interfaces) · [Trust model](#trust-model) · [Validation](#validation) · [Roadmap](docs/ROADMAP.md)
 
-Requires Python 3.10+ and an ordinary local filesystem supporting hard links for receipt writing. No Python dependencies, model, credentials or network. From checkout:
+> **Private development repository.** Run locally with synthetic examples. Nothing here implies a public release, registered plugin, hosted deployment, or hosted CI result.
 
-```powershell
-python -B -m comptext_delta replay examples/synthetic.json --subject x --effective 5 --recorded 9 --receipt demo.receipt.json
-python -B -m comptext_delta verify demo.receipt.json --head 567972544dd78fe9bfabe403dbc18955da0f394a7417a004086033edc74a8ce6 --input examples/synthetic.json
-python -B -m unittest discover -s tests -v
-```
+## Why Δ?
 
-Expected example: ABSENT, witness e2, evidence e1 then e2. Omitting --receipt prints the same JSON without writing. Existing receipts are never overwritten. With a trusted head but without --input, verify checks receipt consistency only; with --input it independently recomputes the receipt using the original input and compares. A hash chain is not a signature, does not identify a sender, and requires a separately trusted head; do not treat a head read from the same untrusted file as a trust anchor. Receipts contain subject and event identifiers, not note text; identifiers can still be sensitive. The local offline dashboard opens receipt JSON only; the CLI remains the integrity verifier.
+A normal snapshot can tell you the latest status. It cannot necessarily tell you what a teammate knew **before** a correction was recorded. Δ keeps those questions separate:
 
-## Contract v1
+- **Effective time:** When did a fact apply?
+- **Recorded cutoff:** What information was available when we made the decision?
+- **Witness:** Which assertion supports the returned state? What evidence or recorded retraction explains the result?
 
-The input has exactly schema (comptext.delta.events.v1) and events (array). Each event has exactly id, subject, effective, recorded, state. Times are integer ordinals in signed range −2147483647 to +2147483647; caller owns the time unit. State is PRESENT, ABSENT, or WITHDRAWN. UNKNOWN means no matching event and is never an input state. Event IDs are unique. Each subject must have a unique (effective, recorded) rank. Identifiers are at most 64 ASCII characters; input is UTF-8 bounded to 2 MB, 5,000 events. Duplicate fields are rejected, not silently normalized.
+Replay one subject at two cutoffs to explain a change, export only the evidence needed for a handoff, or verify a received projection against the original source. None of these tasks requires a model, API key, or network connection.
 
-Replay selects same subject and effective ≤ cutoff and recorded ≤ cutoff, then orders by effective and recorded. Last eligible event is the witness. WITHDRAWN is an explicit new state, not deletion or retraction of historical records. Canonicalization belongs to this constrained schema only, not a general standard. Receipt stages: validated, selected, resolved. Input-order invariance refers to semantically identical validated event sets.
+## Quickstart
 
-No private historical data, licensed source copies, model weights, secrets, or published releases. See PROJECT.md and PROVENANCE.md.
-
-## Agent workflows
-
-- Local read-only MCP replay: `python -B -m comptext_delta.mcp_stdio --fixture examples/synthetic.json`. The process operator chooses the fixture; callers supply only the subject and two time cutoffs. This is a local stdio server, not a hosted plugin.
-- [Verify a receipt](skills/verify-delta-receipt/SKILL.md) and [resume a verified work item](skills/resume-delta-work/SKILL.md).
-- [Offline Event Inbox](docs/event-inbox.md), [native capability evidence](docs/native-capabilities.md), [Codex Cloud smoke-test handoff](docs/codex-cloud-smoke.md).
-
-## Verify independently with Node
-
-From the repository root, no Python or npm packages required:
-
-```sh
-node tools/verify-receipt.mjs examples/synthetic.receipt.json examples/synthetic.json --head 567972544dd78fe9bfabe403dbc18955da0f394a7417a004086033edc74a8ce6
-```
-
-The example is synthetic; it reconstructs `ABSENT` with witness `e2`. For real receipts obtain the expected head via a trusted independent source. This verifier always needs the original source and accepts canonical v1 receipt bytes with an optional LF, not arbitrary JSON rewrites. A matching head does not establish authorship.
-Run `node --test tests/receipt-parity.test.mjs` to compare independently recomputed receipts with Python; that test suite requires both runtimes.
-
-## Enforce handoff prerequisites
-
-Run from a trusted checkout, using the full revision and independent expected head
-supplied for that specific handoff (do not substitute the current HEAD or a value from the receipt):
-
-```sh
-node tools/verify-handoff.mjs --revision PINNED_GIT_SHA --head TRUSTED_RECEIPT_SHA --receipt examples/synthetic.receipt.json --source examples/synthetic.json
-```
-
-The check uses Git and Node only. A missing head stops before Git or artifact
-access; a revision mismatch stops before reading blobs or invoking the verifier.
-It reads the evidence bytes from the pinned local commit, not mutable paths in
-the working tree. Failure exits 2, emits a short reason on stderr and produces
-no success output. The operator must independently establish the authority of
-the supplied head; correct length or a matching hash does not establish who
-approved it. Does not check remote freshness or authorize actions.
-
-`node --test tests/handoff-gate.test.mjs tests/receipt-parity.test.mjs`
-runs the boundary and parity tests. The parity suite requires Python.
-
-## V2: intervals and recorded retractions (Python)
-
-```sh
-python -B -m comptext_delta.intervals replay examples/intervals.json --subject x --effective 5 --recorded 8
-python -B -m comptext_delta.intervals replay examples/intervals.json --subject x --effective 5 --recorded 9
-```
-
-The same effective time produces `ABSENT` / `corrected` before the retraction
-was recorded, and `PRESENT` / `original` once the retraction is known. A
-plain `WITHDRAWN` assertion is instead a state with its own validity interval.
-A true retraction never deletes the target event; the v2 receipt reports
-the effective target/retractor pairs separately from surviving evidence.
-
-A v2 assertion has one half-open validity interval `[start, end)` (`null`
-for no end) and one recorded time. Among applicable live assertions the greatest
-`(start, recorded)` wins. A retraction targets one strictly earlier assertion,
-applies to its whole interval as of the retraction's recorded time, and cannot
-be retracted itself. Ambiguous ranks/targets are rejected. There is no implicit
-v1 migration, partial retraction, or authorization implied by a receipt.
-
-Use `--receipt OUTPUT` to save a new receipt and
-`python -B -m comptext_delta.intervals verify OUTPUT --input ORIGINAL --head TRUSTED`
-to replay it. Verification uses the exact normalized set of source events, so an
-appended event requires a new receipt; retain the old source snapshot for old
-receipts. The V1 CLI remains independent; see the V2 interfaces below.
-
-## Verify a V2 receipt with Node
-
-```sh
-node tools/verify-intervals.mjs examples/intervals.receipt.json examples/intervals.json --head 9c41a8bb8f58b7f5fd5d04a013b28cd4ce53a7ca8375bb779da6c1df6a49f20a
-```
-
-This standalone command needs neither Python nor npm packages. It rebuilds the
-entire receipt from the original source, including the ordered retraction
-trail. The example head is fixed separately here; supply an independently
-trusted head for any other artifact. V1 and V2 verifiers remain separate. The
-pinned Git handoff helper remains V1. Local MCP and the receipt explorer also support V2.
-
-## Local MCP V2 (explicit opt-in)
-
-```sh
-python -B -m comptext_delta.mcp_stdio --event-version v2 --fixture examples/intervals.json
-```
-
-This local stdio process offers only `replay_intervals`, with the same three
-query arguments as V1 (subject, effective, recorded). It accepts no request
-paths or write operations. Without the version flag V1 and tool `replay`
-remain unchanged. A fixture/version mismatch is rejected before handshake.
-This is a local integration, not a hosted plugin. The pinned Git handoff helper still accepts V1 receipts only.
-
-## Offline receipt explorer
-
-Open `dashboard/index.html` locally and choose
-`examples/intervals.receipt.json` or `examples/synthetic.receipt.json`.
-Both schemas display the two time cutoffs, witness, evidence and Flight
-Recorder stages. V2 additionally shows each excluded assertion and its
-retraction event; V1 stays unchanged as a contract. The page has no network
-access, does not follow files automatically, and labels integrity as
-**unverified**. Use the independent CLI verification above for integrity checks
-against an expected head; a receipt alone does not establish authority.
-
-## Compare two V2 knowledge cutoffs
-
-```sh
-python -B -m comptext_delta.continuity examples/intervals.json --subject x --effective 5 --before 8 --after 9
-```
-
-This offline command holds the original source snapshot, subject and effective
-time fixed and changes only the knowledge cutoff. It returns both replay
-heads, change class (`state`, `witness`, `evidence` or `none`), net additions
-and removals of evidence, newly effective retractions and the relevant
-recorded events in `(before, after]`. The example resolves `ABSENT` to
-`PRESENT` when `withdraw-correction` removes `corrected`.
-
-Equal cutoffs are allowed; reversed cutoffs are rejected. This is not a
-comparison of two source versions: both endpoints are recomputed from one
-source, and the reported events are the applicable window, not a
-counterfactual claim that each event changed the final state. Reported heads
-are replay outputs, not independent signatures or approvals. For a trusted
-check verify each endpoint separately against its independently known head.
-
-## Export a scoped V2 journal for handoff
-
-```sh
-python -B -m comptext_delta.handoff examples/intervals.json --subject x --effective 5 --through 9
-```
-
-The packet contains the applicable assertions and their retractions through
-the requested knowledge horizon. Its `data` can be replayed as a V2 source
-for the declared subject and effective time at knowledge cutoffs at or below
-that horizon, not for other queries. The origin hash is a pointer to the full
-source, not evidence that the sender omitted nothing relevant. Preserve the
-full source separately if independently verifying original receipt heads.
-See [the handoff benchmark](docs/continuity-handoff-benchmark.md).
-
-## Receive a scoped V2 handoff
-
-From a shell that preserves native stdout bytes:
-
-```sh
-python -B -m comptext_delta.handoff examples/museum.json --subject museum:meteorite --effective 13 --through 7 > museum.packet.json
-python -B -m comptext_delta.receive museum.packet.json --subject museum:meteorite --effective 13 --recorded 7
-```
-
-The receiver rejects the wrong subject, wrong effective time and a knowledge
-cutoff beyond the packet before replay. A locally consistent packet returns
-`origin_verified:false` when the original has not been checked. To check for
-omitted or modified rows, provide both `--origin-source` and an independently
-trusted `--origin-head`; the receiver hashes the full source and regenerates
-the expected scoped subset. For the shipped museum fixture, use
-`c01202d6f74c3a50771f3fec1815a39f8bf799fc40aa08ef4df14b64e89556ca` with `examples/museum.json`.
-The resulting receipt still identifies the **projection**, not the full source.
-This is source comparison, not authorship or authority verification.
-
-For automation, use the installed `comptext-delta-decide` command with the
-same packet, query, `--origin-source` and `--origin-head` arguments shown above.
-It always requires origin verification and returns no receipt on failure;
-no opt-in flag is needed. The caller must obtain the origin hash independently
-of the handoff and use only a source it is permitted to read. A verified
-projection does not authenticate the sender or authorize any action.
-`comptext-delta-receive --require-origin` still works as before; diagnostic
-mode remains available for explicitly unverified inspection.
-See [the scoped agent handoff pilot](docs/scoped-agent-handoff-pilot.md).
-
-## Local MCP: verified handoff
-
-The operator selects a V2 handoff packet, an authorized full source, its
-independently obtained **canonical origin digest**, and exactly one subject,
-effective date and maximum recorded cutoff. No hash is taken from the packet
-as a trust anchor. The process refuses to initialize unless the whole scoped
-packet matches the projection from that source. Files are loaded once at startup;
-restart to use a new snapshot.
-
-Reproduce with the synthetic museum fixture from the repository root:
+**Python 3.10+**, no runtime dependencies. From the repository root in PowerShell, create a synthetic museum handoff in a new scratch directory:
 
 ~~~powershell
-$packet = python -B -m comptext_delta.handoff examples/museum.json --subject museum:meteorite --effective 13 --through 7
+$work = Join-Path ([System.IO.Path]::GetTempPath()) ("comptext-delta-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $work -ErrorAction Stop | Out-Null
+$packet = Join-Path $work 'museum.packet.json'
+$source = 'examples/museum.json'
+$anchor = 'c01202d6f74c3a50771f3fec1815a39f8bf799fc40aa08ef4df14b64e89556ca'
+
+$raw = python -B -m comptext_delta.handoff $source --subject museum:meteorite --effective 13 --through 7
 if ($LASTEXITCODE -ne 0) { throw 'Handoff generation failed' }
-New-Item -ItemType File -Path museum.packet.json -Value $packet -ErrorAction Stop | Out-Null
-python -B -m comptext_delta.mcp_stdio --scoped-packet museum.packet.json --origin-source examples/museum.json --origin-head c01202d6f74c3a50771f3fec1815a39f8bf799fc40aa08ef4df14b64e89556ca --subject museum:meteorite --effective 13 --through 7
+New-Item -ItemType File -Path $packet -Value $raw -ErrorAction Stop | Out-Null
 ~~~
 
-Use a scratch working directory or choose a new output path before running the
-packet creation command; do not overwrite existing exports. The server exposes
-only **verified_handoff**. Its call arguments are **recorded** (for example 7),
-not filenames, source digests, subjects or effective dates. The result is the
-same scoped-result JSON as from **comptext-delta-decide** and can be saved as JSON
-and opened in the offline dashboard. The museum fixture returns **standard-hours**
-at recorded cutoff 7. A cutoff beyond the operator's bound returns a tool error
-with no receipt.
+Run the strict receiver directly from the checkout. The installed equivalent is **`comptext-delta-decide`**; use either with the same arguments.
 
-The existing V1/V2 fixture modes and their tool names are unchanged. This is a
-read-only local stdio process, with no listener, no deployment, no registration,
-and no claim of changing runtime or organizational authorization. Do not mount
-real private sources for clients that are not entitled to see the projections.
-The offline dashboard continues to label the imported verification as reported,
-not independently verified there.
+~~~powershell
+$decide = @('-B', '-c', 'from comptext_delta.receive import decision_main; raise SystemExit(decision_main())')
+$scope = @($packet, '--subject', 'museum:meteorite', '--effective', '13', '--origin-source', $source, '--origin-head', $anchor)
 
-## Development
+python @decide @scope --recorded 7
+python @decide @scope --recorded-series 4 7
+~~~
 
-See [local setup and CI policy](DEVELOPING.md), [agent workflow](AGENTS.md),
-and [roadmap](docs/ROADMAP.md). Build/install and validation commands are
-local by default. Hosted CI must not be dispatched before confirming quota
-and a no-overage guard.
+The example keeps *effective day 13* fixed. The museum's gallery-service assertion was known at cutoff 4; its later retraction changes which assertion wins by cutoff 7.
+
+| Recorded cutoff | Verified state | Witness | Explanation |
+| ---: | --- | --- | --- |
+| 4 | `ABSENT` | `gallery-service` | The service closure is known, but its cancellation is not. |
+| 7 | `PRESENT` | `standard-hours` | `cancel-service` retracts `gallery-service`; the earlier assertion applies again. |
+
+Each success includes `origin_verified: true` and a receipt identifying the scoped projection. `--recorded` emits one JSON result; `--recorded-series` accepts up to 64 cutoffs and emits one verified result per line (NDJSON), in request order. The series buffers at most 8 MiB. If any cutoff, the origin, or the output limit fails validation, the series emits no receipts. Add `--show-status` for a separate diagnostic line on stderr.
+
+For a demo of the offline explorer, open [dashboard/index.html](dashboard/index.html) locally and choose [the included V2 receipt](examples/intervals.receipt.json). For your own output, save a **single** JSON result from the command above and open it in the explorer; a multi-line series is not a single import.
+
+## Interfaces
+
+| Interface | Use it for | Boundary |
+| --- | --- | --- |
+| `comptext-delta` / `comptext-delta-intervals` | Reconstruct point events (V1) or intervals and retractions (V2); verify receipts. | V1 and V2 stay explicit and separate. |
+| `comptext-delta-handoff` | Export V2 assertions and retractions for one subject, effective time, and maximum recorded cutoff. | A projection is not a complete journal or a proof of completeness. |
+| `comptext-delta-decide` / `comptext-delta-receive` | Require source verification for automation, or inspect a clearly unverified packet in diagnostic mode. | Diagnostic replay is not decision evidence. `receive --require-origin` stays available. |
+| `comptext-delta-continuity` | Compare state, witness, evidence, and retractions at two recorded cutoffs. | Both answers are recomputed from one source snapshot. It compares observations, not causation. |
+| `comptext-delta-mcp` | Let a local client query a fixture or a strictly verified, operator-pinned handoff. | Read-only stdio; no listener, hosted plugin, or registration. |
+| [Offline receipt explorer](dashboard/index.html) | Inspect states, witnesses, evidence, retractions, and Flight Recorder stages. | Displays artifacts, not live telemetry. The explorer does not perform source verification. |
+| [Standalone Node verifiers](tools/) | Recompute receipts from the original source in a second runtime. | Supply an independent expected receipt head; no npm packages required. |
+
+### Local MCP: pin once, inspect repeatedly
+
+Using the scratch packet, source, and independent digest from the quickstart, configure a local stdio client to launch:
+
+~~~powershell
+python -B -m comptext_delta.mcp_stdio --scoped-packet $packet --origin-source $source --origin-head $anchor --subject museum:meteorite --effective 13 --through 7
+~~~
+
+The server verifies the configured packet against the full source before initialization. It exposes only `verified_handoff` with arguments such as `{"recorded":7}`. Callers cannot choose file paths, hashes, subjects, or effective dates. A cutoff beyond the operator's bound returns an error without a receipt. Start a new process to use a new snapshot.
+
+Legacy fixture interfaces are independent: `--fixture examples/synthetic.json` offers `replay` (V1); `--event-version v2 --fixture examples/intervals.json` offers `replay_intervals` (V2). Each takes `subject`, `effective`, and `recorded`, with the fixture still chosen by the local operator.
+
+### Replay and check from source
+
+~~~sh
+python -B -m comptext_delta replay examples/synthetic.json --subject x --effective 5 --recorded 9
+python -B -m comptext_delta.intervals replay examples/intervals.json --subject x --effective 5 --recorded 9
+python -B -m comptext_delta.continuity examples/intervals.json --subject x --effective 5 --before 8 --after 9
+~~~
+
+V1 uses the latest eligible point by `(effective, recorded)`. V2 uses half-open validity intervals `[start, end)`, then selects the latest eligible unretracted assertion by `(start, recorded)`. A recorded retraction affects a whole earlier assertion without deleting it. An explicit `WITHDRAWN` assertion is a state, not the same operation as a retraction. Both contracts reject ambiguous ranks and duplicate fields instead of guessing. For the input shapes and concrete cases, see the [V1 fixture](examples/synthetic.json), [V2 fixture](examples/intervals.json) and [implementation](comptext_delta/).
+
+Use `--receipt OUTPUT` to save a new receipt without overwriting an existing file (requires a filesystem with hard links). To verify using Python, use the matching V1 or V2 command's `verify` subcommand with the receipt path, `--input ORIGINAL`, and `--head TRUSTED_RECEIPT_SHA`.
+
+Cross-runtime verification from the repository root:
+
+~~~sh
+node tools/verify-receipt.mjs examples/synthetic.receipt.json examples/synthetic.json --head 567972544dd78fe9bfabe403dbc18955da0f394a7417a004086033edc74a8ce6
+node tools/verify-intervals.mjs examples/intervals.receipt.json examples/intervals.json --head 9c41a8bb8f58b7f5fd5d04a013b28cd4ce53a7ca8375bb779da6c1df6a49f20a
+~~~
+
+For a Git-pinned **V1** handoff, use `node tools/verify-handoff.mjs --revision PINNED_GIT_SHA --head TRUSTED_RECEIPT_SHA --receipt examples/synthetic.receipt.json --source examples/synthetic.json`. It checks the exact local revision and reads evidence from its committed blobs, not mutable working-tree paths. It does not check remote freshness.
+
+## Trust model
+
+**A matching hash is not an identity, signature, or authorization.** A packet can be internally valid yet omit a relevant assertion or retraction. Strict receiving requires an authorized full source and its canonical digest, obtained independently of the packet. It recomputes the expected projection and refuses a mismatch. Do not copy a digest from an untrusted artifact and treat it as trusted.
+
+The origin digest and receipt head are different anchors. A scoped receipt describes the **derived projection**, not the full source. Keep the matching source snapshot for historical replay; later changes can invalidate the anchor for a different snapshot. The dashboard labels source verification imported from an export as **reported**, not independently verified. Artifact identifiers can be sensitive even without free-text notes.
+
+## Validation
+
+| Evidence | What it covers |
+| --- | --- |
+| [Independent inventory oracle](docs/v2-independent-oracle.md) | Explicit states, witnesses, and retraction boundaries in a separately specified V2 fixture. |
+| [Continuity / handoff benchmark](docs/continuity-handoff-benchmark.md) | Serialized size and question coverage; unanswered questions stay distinct from incorrect answers. |
+| [Independent recipient pilot](docs/scoped-agent-handoff-pilot.md) | Verifiable, merely reconstructed, and too-stale handoffs; matching bytes are not proof of a trusted origin. |
+| [Strict CLI series vs local MCP](docs/verification-runtime-benchmark.md) | Three-way, process-inclusive timing and verified receipt parity. |
+| [Engineering foundation](docs/foundation-verification.md) | Pinned local checkout, offline wheel install, strict installed end-to-end test, and explicit hosted blockers. |
+
+~~~sh
+python -B scripts/validate.py all
+python -B scripts/repo_guard.py
+~~~
+
+**Which interface should I use?** For cutoffs known up front, use CLI series;
+for interactive local clients, use MCP. In a synthetic twelve-cutoff test,
+both took roughly half a second on the tested host. The earlier speedup
+was against launching a fresh CLI process for every cutoff.
+
+The unified suite uses Python and Node. For an offline wheel, an install outside the source tree, or local CI policy, follow [DEVELOPING.md](DEVELOPING.md). The repo guard is heuristic, not evidence that the whole history is secret-free. Hosted CI must not be dispatched without confirmed included quota and an effective no-overage guard.
+
+## Project guide
+
+- **Build and contribute:** [Developer setup](DEVELOPING.md) · [Agent contract](AGENTS.md) · [Changelog](CHANGELOG.md)
+- **Understand the implementation:** [Project state](PROJECT.md) · [Architecture decision](docs/adr/0001-offline-trusted-boundaries.md) · [Roadmap](docs/ROADMAP.md)
+- **Work with evidence:** [Verify a receipt](skills/verify-delta-receipt/SKILL.md) · [Resume a verified work item](skills/resume-delta-work/SKILL.md) · [Offline Event Inbox](docs/event-inbox.md)
+- **Infrastructure status:** [Native capability evidence](docs/native-capabilities.md) · [Codex Cloud smoke-test handoff](docs/codex-cloud-smoke.md)
+- **Handle data and assets:** [Security](SECURITY.md) · [Provenance](PROVENANCE.md) · [Brand guidelines](BRAND_GUIDELINES.md) · [Logos and mascot](BRAND_GUIDELINES.md#assets) · [Agent branding skill](skills/comptext-branding/SKILL.md)

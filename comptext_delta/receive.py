@@ -10,6 +10,8 @@ from .handoff import SCHEMA, prepare
 from .intervals import replay
 
 SHA = re.compile(r"[0-9a-f]{64}")
+MAX_SERIES_DAYS = 64
+MAX_SERIES_BYTES = 8 * 1024 * 1024
 
 
 def valid_sha(value):
@@ -58,7 +60,14 @@ def _run_cli(*, strict):
     parser.add_argument("packet")
     parser.add_argument("--subject", required=True)
     parser.add_argument("--effective", required=True, type=int)
-    parser.add_argument("--recorded", required=True, type=int)
+    if strict:
+        cutoffs = parser.add_mutually_exclusive_group(required=True)
+        cutoffs.add_argument("--recorded", type=int)
+        cutoffs.add_argument("--recorded-series", nargs="+", type=int, metavar="DAY",
+                             help="verify up to 64 cutoffs and emit NDJSON in input order")
+    else:
+        parser.add_argument("--recorded", required=True, type=int)
+        parser.set_defaults(recorded_series=None)
     parser.add_argument("--origin-source")
     parser.add_argument("--origin-head")
     if strict:
@@ -75,14 +84,24 @@ def _run_cli(*, strict):
             fail("original source and independent hash are required together")
         if args.origin_head is not None and not valid_sha(args.origin_head):
             fail("independent origin hash must be SHA-256")
+        days = args.recorded_series if args.recorded_series is not None else [args.recorded]
+        if len(days) > MAX_SERIES_DAYS:
+            fail(f"recorded series accepts at most {MAX_SERIES_DAYS} cutoffs")
         packet = read(args.packet)
-        require_scope(packet, args.subject, args.effective, args.recorded)
+        for day in days:
+            require_scope(packet, args.subject, args.effective, day)
         origin = read(args.origin_source) if args.origin_source is not None else None
-        result = receive(packet, args.subject, args.effective, args.recorded,
-                         origin=origin, expected_origin=args.origin_head)
-        sys.stdout.buffer.write(canonical(result) + b"\n")
+        output = bytearray()
+        for day in days:
+            result = receive(packet, args.subject, args.effective, day,
+                             origin=origin, expected_origin=args.origin_head)
+            output.extend(canonical(result) + b"\n")
+            if args.recorded_series is not None and len(output) > MAX_SERIES_BYTES:
+                fail("recorded series output exceeds 8 MiB")
+        # No verified prefix is emitted if any member of a series fails validation.
+        sys.stdout.buffer.write(output)
         if args.show_status:
-            status = "origin_verified" if result["origin_verified"] else "projection_only"
+            status = "origin_verified" if origin is not None else "projection_only"
             print(f"comptext-delta status: {status}", file=sys.stderr)
         return 0
     except (OSError, ValueError, TypeError, RecursionError) as error:
