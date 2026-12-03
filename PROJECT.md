@@ -56,3 +56,10 @@ match Python byte for byte; the frozen receipt hash vector file SHA-256 is
 The demo is verifiable without Python using the independent expected fixture
 head in README. No interface switched implicitly. Next: opt-in V2 in a narrow
 read-only surface, keep V1 defaults and test mixed-version rejection.
+
+## Opt-in V2 stdio
+
+Local MCP enables V2 only through an operator flag. The V2 tool yields
+byte-identical frozen receipts and rejects mismatched fixtures prior to
+handshake. No network or registration changes. Next consider V2 evidence
+inspection in the local dashboard without replacing its working V1 view.

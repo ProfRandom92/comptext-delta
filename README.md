@@ -94,3 +94,16 @@ entire receipt from the original source, including the ordered retraction
 trail. The example head is fixed separately here; supply an independently
 trusted head for any other artifact. V1 and V2 verifiers remain separate. The
 pinned Git handoff helper, MCP adapter and receipt dashboard still handle V1.
+
+## Local MCP V2 (explicit opt-in)
+
+```sh
+python -B -m comptext_delta.mcp_stdio --event-version v2 --fixture examples/intervals.json
+```
+
+This local stdio process offers only `replay_intervals`, with the same three
+query arguments as V1 (subject, effective, recorded). It accepts no request
+paths or write operations. Without the version flag V1 and tool `replay`
+remain unchanged. A fixture/version mismatch is rejected before handshake.
+This is a local integration, not a hosted plugin. The dashboard and pinned
+Git handoff helper still accept V1 receipts only.
