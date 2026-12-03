@@ -57,7 +57,21 @@ The example keeps *effective day 13* fixed. The museum's gallery-service asserti
 
 Each success includes `origin_verified: true` and a receipt identifying the scoped projection. `--recorded` emits one JSON result; `--recorded-series` accepts up to 64 cutoffs and emits one verified result per line (NDJSON), in request order. The series buffers at most 8 MiB. If any cutoff, the origin, or the output limit fails validation, the series emits no receipts. Add `--show-status` for a separate diagnostic line on stderr.
 
-For a demo of the offline explorer, open [dashboard/index.html](dashboard/index.html) locally and choose [the included V2 receipt](examples/intervals.receipt.json). For your own output, save a **single** JSON result from the command above and open it in the explorer; a multi-line series is not a single import.
+### See what happened between two matching states
+
+~~~powershell
+python @decide @scope --recorded-window 2 7
+~~~
+
+Both cutoffs resolve to `PRESENT` with witness `standard-hours`. The window still reports
+the day-4 `gallery-service` assertion and its day-7 retraction, in that order. The
+window is open at the start and closed at the end: `(before, after]`. It covers one
+subject and effective date within one verified source snapshot, not updates to
+a different snapshot. Both cutoffs must fit the packet horizon. Projection
+heads are not full-source heads. The window is a separate JSON schema
+(`comptext.delta.scoped-window.v1`), not a dashboard import.
+
+For a demo of the offline explorer, open [dashboard/index.html](dashboard/index.html) locally and choose [the included V2 receipt](examples/intervals.receipt.json). For your own output, save the JSON result from the single-cutoff `--recorded 7` command and open it in the explorer. The series and window outputs are not supported as direct imports.
 
 ## Interfaces
 

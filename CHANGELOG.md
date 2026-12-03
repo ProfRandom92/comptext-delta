@@ -4,6 +4,7 @@
 
 This is a private development log, not a tagged release or a CI attestation.
 
+- Added strict `--recorded-window BEFORE AFTER` to show ordered changes between two cutoffs in the same verified handoff, even when both endpoint winners match.
 - Added `comptext-delta-decide`, an automation command that requires independent source verification and emits no receipt on rejection. Diagnostic receiving is unchanged.
 
 - Established model-independent, offline V1 point replay, receipt verification, bounded parsing and read-only fixture-bound MCP.
