@@ -174,3 +174,8 @@ handoffs. The compiled packet is a checkable sidecar, not native memory.
 [CTD-DOG-002](docs/resume-execution-results.md): all three context arms
 completed the same real read-only check once the tool-return budget was
 adequate. No relative performance advantage demonstrated.
+
+[CTD-DOG-003](docs/resume-verifier-results.md): all three context arms
+selected the scoped MCP verifier and passed the same local tests. No relative
+selection advantage; retain the compiled packet as an optional proof sidecar.
+Next: compare a status-only local interface to a simple pinned manifest.
