@@ -1,0 +1,18 @@
+# Project state
+
+Anchor: verified CompText Research checkpoint 024, SHA-256 5b238f6bf3f85e886924bc73bc17faa70e5ea90108ef6535600f5fae2422f59c. Research workspace is separate and not committed.
+
+## Decisions and integration
+- Make the trustworthy, model-free path the default: State Contracts for input; Worldlines/Episode JSON semantics for exact point replay; scoped evidence selection; a linked Flight Recorder and human-readable receipt explorer.
+- Contract Doctor is a stricter interoperability and malformed-input test suite, not a migration promise for arbitrary legacy compilers. Verify supports a trusted head and optional source replay.
+- Fidelity Lab and Interaction Lab stay research tracks with independent experimental fixtures. Do not prescribe semantic ranking until evidence supports it. Relay can later provide a transport/API; transport must not set the trust anchor implicitly.
+- MedGemma archive remains a negative/limited reader result. No runtime/model dependencies in the product. Continuity Differential is a separate candidate for verified state differences, not bundled without a use case.
+
+## Acceptance and roadmap
+1. Local CLI replay/verify with documented deterministic result; boundaries, malformed input, tampering, privacy, and 3,136 SQLite comparisons. No writes on validation failure.
+2. Next: genuinely separate codecs/adapters under private source review; a corpus of malformed but competing dialects; explicit interval/retraction contract and decision on conflict reporting. Never silently reinterpret v1.
+3. Next: a stdio MCP read-only adapter for a user-selected fixture, and cross-language canonical test vectors. No network service by default.
+4. Future: searchable replay dashboard and independent benchmark with unknown timestamps and cross-case links. Research/engineering work should run separately unless experiments genuinely depend on the core.
+
+## Status
+Compy integrates; independent audit checked prior evidence/license and validation designed the acceptance vectors. Dashboard implementation is local/offline. Codex Cloud environment not established by this inception repo; do not start an unverified paid or external instance.

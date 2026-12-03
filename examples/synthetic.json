@@ -1,0 +1,40 @@
+{
+  "schema": "comptext.delta.events.v1",
+  "events": [
+    {
+      "id": "e1",
+      "subject": "x",
+      "effective": 2,
+      "recorded": 2,
+      "state": "PRESENT"
+    },
+    {
+      "id": "e2",
+      "subject": "x",
+      "effective": 5,
+      "recorded": 9,
+      "state": "ABSENT"
+    },
+    {
+      "id": "e3",
+      "subject": "x",
+      "effective": 5,
+      "recorded": 12,
+      "state": "WITHDRAWN"
+    },
+    {
+      "id": "e4",
+      "subject": "x",
+      "effective": 8,
+      "recorded": 4,
+      "state": "PRESENT"
+    },
+    {
+      "id": "y1",
+      "subject": "y",
+      "effective": 4,
+      "recorded": 4,
+      "state": "PRESENT"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CompText Δ · Research Command Center</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#0b1220;color:#e3ecff}body{max-width:70rem;margin:auto;padding:2rem}h1{font-size:clamp(1.7rem,5vw,3rem);margin:.3rem 0}small,h2{color:#7ee9cc}header,section,details{padding:1rem;background:#111d31;border:1px solid #293e59;border-radius:.65rem;margin:1rem 0}p,label{line-height:1.55}input{display:block;margin:.7rem 0}pre,code{overflow-wrap:anywhere;white-space:pre-wrap}pre{padding:.8rem;background:#0b1220;border-radius:.35rem}summary{cursor:pointer}dl{display:grid;grid-template-columns:max-content 1fr;gap:.45rem 1rem}dd{margin:0;min-width:0}output{color:#ffdaa4}[hidden]{display:none}
+</style></head>
+<body><main><header><small>OFFLINE · RECEIPT EXPLORER</small><h1>CompText Δ</h1>
+<p>Lokales Research Command Center: Zustand, Belege und aufgezeichnete Verarbeitungsschritte.</p>
+<label for="receipt">Receipt als JSON öffnen (max. 2 MiB)</label>
+<input id="receipt" type="file" accept=".json,application/json">
+<output id="status" role="status">Keine Datei geladen.</output>
+<p>Die Ansicht zeigt gespeicherte Daten, keinen Live-Lauf. Sie prüft keine Hashes oder Beweisketten. Nutze dafür die CompText-Δ-CLI.</p>
+</header><div id="view" hidden></div></main>
+<script>
+'use strict';
+const file=document.getElementById('receipt');
+const statusLine=document.getElementById('status');
+const view=document.getElementById('view');
+const add=(parent,tag,text)=>{
+  const element=document.createElement(tag);
+  if(text!==undefined)element.textContent=text;
+  parent.append(element);
+  return element;
+};
+const json=value=>JSON.stringify(value,null,2);
+const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
+const field=(parent,key,value)=>{add(parent,'dt',key);add(add(parent,'dd'),'code',value)};
+let pick=0;
+file.addEventListener('change',async()=>{
+  const seq=++pick;
+  const f=file.files[0];
+  view.hidden=true;
+  view.replaceChildren();
+  if(!f){statusLine.textContent='Keine Datei geladen.';return}
+  statusLine.textContent='Lese Datei …';
+  try{
+    if(f.size>2097152)throw new Error('Datei ist größer als 2 MiB.');
+    const r=JSON.parse(await f.text());
+    if(seq!==pick)return;
+    if(!object(r)||r.schema!=='comptext.delta.receipt.v1'||!object(r.result)||
+      !Array.isArray(r.trace)||typeof r.head!=='string'||
+      !['subject','state','witness'].every(key=>own(r.result,key))||
+      !Array.isArray(r.result.evidence_ids)||!r.result.evidence_ids.every(x=>typeof x==='string')||
+      !r.trace.every(x=>object(x)&&typeof x.stage==='string'&&typeof x.hash==='string'&&
+        (typeof x.prev==='string'||x.prev===null)&&own(x,'data')))
+      throw new Error('Nicht unterstütztes Receipt-Format.');
+    const s=add(view,'section');
+    add(s,'h2','Rekonstruierter Zustand');
+    const meta=add(s,'dl');
+    field(meta,'Subjekt',json(r.result.subject));
+    field(meta,'Head',r.head);
+    add(s,'pre',json(r.result.state));
+    add(s,'h2','Witness');
+    add(s,'pre',json(r.result.witness));
+    add(s,'h2','Beleg-IDs');
+    const ids=add(s,'ul');
+    if(!r.result.evidence_ids.length)add(ids,'li','Keine Beleg-IDs enthalten.');
+    else for(const id of r.result.evidence_ids)add(ids,'li',id);
+    const t=add(view,'section');
+    add(t,'h2','Flight Recorder · '+r.trace.length+' Schritte');
+    r.trace.forEach((entry,i)=>{
+      const d=add(t,'details');
+      add(d,'summary',(i+1)+'. '+entry.stage);
+      const m=add(d,'dl');
+      field(m,'Vorgänger',entry.prev??'Keiner');
+      field(m,'Hash',entry.hash);
+      add(d,'pre',json(entry.data));
+    });
+    view.hidden=false;
+    statusLine.textContent='Geladen: '+f.name+' · Struktur erkannt, Integrität ungeprüft.';
+  }catch(e){if(seq===pick)statusLine.textContent='Nicht geladen: '+e.message}
+});
+</script></body></html>

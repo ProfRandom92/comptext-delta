@@ -1,0 +1,21 @@
+# CompText Δ
+
+Model-independent, offline temporal replay with deterministic evidence selection. First use case: answer “what did we know about this item as of two cutoffs?” and hand a verifiable receipt to another agent.
+
+Requires Python 3.10+ and an ordinary local filesystem supporting hard links for receipt writing. No Python dependencies, model, credentials or network. From checkout:
+
+```powershell
+python -B -m comptext_delta replay examples/synthetic.json --subject x --effective 5 --recorded 9 --receipt demo.receipt.json
+python -B -m comptext_delta verify demo.receipt.json --head 567972544dd78fe9bfabe403dbc18955da0f394a7417a004086033edc74a8ce6 --input examples/synthetic.json
+python -B -m unittest discover -s tests -v
+```
+
+Expected example: ABSENT, witness e2, evidence e1 then e2. Omitting --receipt prints the same JSON without writing. Existing receipts are never overwritten. With a trusted head but without --input, verify checks receipt consistency only; with --input it independently recomputes the receipt using the original input and compares. A hash chain is not a signature, does not identify a sender, and requires a separately trusted head; do not treat a head read from the same untrusted file as a trust anchor. Receipts contain subject and event identifiers, not note text; identifiers can still be sensitive. The local offline dashboard opens receipt JSON only; the CLI remains the integrity verifier.
+
+## Contract v1
+
+The input has exactly schema (comptext.delta.events.v1) and events (array). Each event has exactly id, subject, effective, recorded, state. Times are integer ordinals in signed range −2147483647 to +2147483647; caller owns the time unit. State is PRESENT, ABSENT, or WITHDRAWN. UNKNOWN means no matching event and is never an input state. Event IDs are unique. Each subject must have a unique (effective, recorded) rank. Identifiers are at most 64 ASCII characters; input is UTF-8 bounded to 2 MB, 5,000 events. Duplicate fields are rejected, not silently normalized.
+
+Replay selects same subject and effective ≤ cutoff and recorded ≤ cutoff, then orders by effective and recorded. Last eligible event is the witness. WITHDRAWN is an explicit new state, not deletion or retraction of historical records. Canonicalization belongs to this constrained schema only, not a general standard. Receipt stages: validated, selected, resolved. Input-order invariance refers to semantically identical validated event sets.
+
+No private historical data, licensed source copies, model weights, secrets, or published releases. See PROJECT.md and PROVENANCE.md.
