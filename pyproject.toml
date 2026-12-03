@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "comptext-delta"
+version = "0.1.0"
+description = "Offline bitemporal context reconstruction and evidence receipts"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+comptext-delta = "comptext_delta.__main__:main"
+comptext-delta-intervals = "comptext_delta.intervals:main"
+comptext-delta-mcp = "comptext_delta.mcp_stdio:main"
+comptext-delta-handoff = "comptext_delta.handoff:main"
+comptext-delta-receive = "comptext_delta.receive:main"
+comptext-delta-continuity = "comptext_delta.continuity:main"
+
+[tool.setuptools]
+packages = ["comptext_delta"]

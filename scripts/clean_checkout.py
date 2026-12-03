@@ -1,0 +1,78 @@
+"""Verify a committed local revision in an isolated clone and fresh venv."""
+import argparse
+from hashlib import sha256
+from importlib.metadata import version
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import venv
+
+ROOT = Path(__file__).resolve().parents[1]
+PINNED = {"setuptools": "80.9.0", "wheel": "0.45.1"}
+ORIGIN = "c01202d6f74c3a50771f3fec1815a39f8bf799fc40aa08ef4df14b64e89556ca"
+ENV = dict(os.environ, PIP_NO_INDEX="1", PIP_DISABLE_PIP_VERSION_CHECK="1",
+           PYTHONDONTWRITEBYTECODE="1")
+ENV.pop("PYTHONPATH",None)
+ENV.pop("PYTHONHOME",None)
+
+
+def run(args, cwd, capture=False):
+    return subprocess.run([str(x) for x in args], cwd=cwd,
+                          env=ENV, check=True, capture_output=capture, timeout=180)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("revision")
+    parser.add_argument("--skip-regression", action="store_true", help="CI already ran the suites")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[a-f0-9]{40}",args.revision):
+        parser.error("use the full Git SHA")
+    for package, expected in PINNED.items():
+        if version(package) != expected:
+            parser.error(f"host build tool must be {package}=={expected}")
+    with tempfile.TemporaryDirectory(prefix="delta-clean-checkout-") as working:
+        base=Path(working)
+        source=base/"source"
+        run(["git","clone","--no-local","--no-checkout",ROOT,source],base)
+        run(["git","checkout","--detach",args.revision],source)
+        actual=run(["git","rev-parse","HEAD"],source,True).stdout.decode("ascii").strip()
+        if actual != args.revision or run(["git","status","--porcelain"],source,True).stdout:
+            raise RuntimeError("fresh checkout did not match the requested clean revision")
+        run([sys.executable,"-B","scripts/repo_guard.py"],source)
+        if not args.skip_regression:
+            run([sys.executable,"-B","scripts/validate.py","all"],source)
+        run([sys.executable,"-B","-m","pip","wheel","--no-build-isolation","--no-deps",
+             "--wheel-dir",base/"dist","."],source)
+        wheel,=list((base/"dist").glob("comptext_delta-*.whl"))
+        target=base/"installed"
+        venv.EnvBuilder(with_pip=True).create(target)
+        binary=target/("Scripts" if os.name=="nt" else "bin")
+        suffix=".exe" if os.name=="nt" else ""
+        python=binary/("python"+suffix)
+        run([python,"-m","pip","install","--no-index","--no-deps",wheel],base)
+        run([python,"-m","pip","check"],base)
+        sample=source/"examples/museum.json"
+        handoff=run([binary/("comptext-delta-handoff"+suffix),sample,"--subject",
+                     "museum:meteorite","--effective","13","--through","7"],base,True).stdout
+        packet=base/"packet.json"
+        packet.write_bytes(handoff)
+        result=run([binary/("comptext-delta-receive"+suffix),packet,"--subject",
+                    "museum:meteorite","--effective","13","--recorded","7",
+                    "--require-origin","--origin-source",sample,"--origin-head",ORIGIN],base,True)
+        view=json.loads(result.stdout)
+        if not view["origin_verified"] or view["receipt"]["result"]["witness"]!="standard-hours":
+            raise RuntimeError("installed E2E did not verify original")
+        run([binary/("comptext-delta"+suffix),"--help"],base,True)
+        print(json.dumps({"revision":actual,"wheel":wheel.name,
+                          "wheel_sha256":sha256(wheel.read_bytes()).hexdigest(),
+                          "installed_origin_verified":True,"witness":"standard-hours",
+                          "runtime_dependencies":"none"}))
+
+
+if __name__=="__main__":
+    main()

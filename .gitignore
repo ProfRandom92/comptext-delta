@@ -3,3 +3,9 @@ __pycache__/
 .venv/
 *.receipt.json
 .env
+
+*.log
+build/
+dist/
+*.egg-info/
+.pytest_cache/
