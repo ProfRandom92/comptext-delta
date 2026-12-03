@@ -23,3 +23,7 @@ Compy integrates; independent audit checked prior evidence/license and validatio
 - Verified paths: exact CLI/MCP result match, strict input failures, atomic fan-out, persisted subscriptions and a concurrent retry run. Tests are synthetic, local and dependency-free.
 - Open: named Codex Cloud environment and clean cloud smoke test, real client registration and interoperability, external MCP Events standard transport. No unrelated original research artifacts were migrated.
 - Next: a non-CPython canonical receipt verifier over checked-in vectors, then an independent handoff from a clean checkout. For an event pilot, choose only one producer after authenticated transport and source re-verification are available.
+
+## Delta receipt portability
+
+The standalone Node verifier now recomputes state, evidence selection, and the complete v1 trace from the original source. Python and Node produced 77 byte-identical receipts in the checked synthetic family on ProfRandom (Node 24.16.0 and Python 3.12.10). The fixed receipt and head exercise the Node path without Python. Tampering, changed source, untrusted head, duplicate JSON members, invalid input and noncanonical receipt bytes are rejected. This does not establish portability to other platforms or signed provenance. Next: independently repeat a clean-checkout handoff and compare time, files read, and interventions against a free-form handoff.

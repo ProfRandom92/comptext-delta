@@ -25,3 +25,14 @@ No private historical data, licensed source copies, model weights, secrets, or p
 - Local read-only MCP replay: `python -B -m comptext_delta.mcp_stdio --fixture examples/synthetic.json`. The process operator chooses the fixture; callers supply only the subject and two time cutoffs. This is a local stdio server, not a hosted plugin.
 - [Verify a receipt](skills/verify-delta-receipt/SKILL.md) and [resume a verified work item](skills/resume-delta-work/SKILL.md).
 - [Offline Event Inbox](docs/event-inbox.md), [native capability evidence](docs/native-capabilities.md), [Codex Cloud smoke-test handoff](docs/codex-cloud-smoke.md).
+
+## Verify independently with Node
+
+From the repository root, no Python or npm packages required:
+
+```sh
+node tools/verify-receipt.mjs examples/synthetic.receipt.json examples/synthetic.json --head 567972544dd78fe9bfabe403dbc18955da0f394a7417a004086033edc74a8ce6
+```
+
+The example is synthetic; it reconstructs `ABSENT` with witness `e2`. For real receipts obtain the expected head via a trusted independent source. This verifier always needs the original source and accepts canonical v1 receipt bytes with an optional LF, not arbitrary JSON rewrites. A matching head does not establish authorship.
+Run `node --test tests/receipt-parity.test.mjs` to compare independently recomputed receipts with Python; that test suite requires both runtimes.
