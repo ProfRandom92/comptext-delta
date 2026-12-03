@@ -1,0 +1,92 @@
+"""Strict automation entry point: two independently specified synthetic domains."""
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from comptext_delta.contracts import canonical, digest
+from comptext_delta.handoff import prepare
+from comptext_delta.intervals import EVENTS_SCHEMA
+
+
+def assertion(ident, subject, start, end, recorded, state):
+    return dict(kind="assert", id=ident, subject=subject, start=start, end=end,
+                recorded=recorded, state=state)
+
+
+# Hand-written expectations, not derived from the replay implementation.
+CASES = (
+    ("orbit:relay", 7, 9, "PRESENT", "normal", "repaired", [
+        assertion("normal", "orbit:relay", 0, None, 1, "PRESENT"),
+        assertion("offline", "orbit:relay", 3, 10, 4, "ABSENT"),
+        dict(kind="retract", id="repaired", target="offline", recorded=8),
+        assertion("elsewhere", "orbit:spare", 0, None, 2, "ABSENT"),
+    ]),
+    ("catalog:plate", 12, 6, "ABSENT", "on-loan", "on-loan", [
+        assertion("in-store", "catalog:plate", 1, None, 1, "PRESENT"),
+        assertion("on-loan", "catalog:plate", 12, 16, 5, "ABSENT"),
+        assertion("past-loan", "catalog:plate", 4, 12, 3, "ABSENT"),
+        assertion("next-loan", "catalog:plate", 16, 21, 4, "ABSENT"),
+    ]),
+)
+STRICT = (sys.executable, "-B", "-c",
+          "from comptext_delta.receive import decision_main; raise SystemExit(decision_main())")
+NORMAL = (sys.executable, "-B", "-m", "comptext_delta.receive")
+
+
+class DecisionTest(unittest.TestCase):
+    def test_decision_entry_point_requires_origin_in_both_families(self):
+        for subject, effective, cutoff, state, witness, removed, rows in CASES:
+            with self.subTest(subject=subject), tempfile.TemporaryDirectory() as work:
+                source = dict(schema=EVENTS_SCHEMA, events=rows)
+                origin = Path(work) / "origin.json"
+                origin.write_bytes(canonical(source))
+                anchor = digest(sorted(rows, key=lambda row: row["id"]))
+                packet = prepare(source, subject, effective, cutoff)
+                abbreviated = copy.deepcopy(packet)
+                # Either omission flips the diagnosed state on this date.
+                abbreviated["data"]["events"] = [row for row in abbreviated["data"]["events"]
+                                                    if row["id"] != removed]
+                casefile = Path(work) / "packet.json"
+                shortfile = Path(work) / "abbreviated.json"
+                stalefile = Path(work) / "stale.json"
+                casefile.write_bytes(canonical(packet))
+                shortfile.write_bytes(canonical(abbreviated))
+                stalefile.write_bytes(canonical(prepare(source, subject, effective, cutoff - 1)))
+                trusted = ["--origin-source", str(origin), "--origin-head", anchor]
+
+                def run(cmd, f, extra=()):
+                    return subprocess.run([*cmd, str(f), "--subject", subject,
+                        "--effective", str(effective), "--recorded", str(cutoff),
+                        "--show-status", *extra], capture_output=True, timeout=10)
+
+                permitted = run(STRICT, casefile, trusted)
+                self.assertEqual(permitted.returncode, 0, permitted.stderr)
+                verified = json.loads(permitted.stdout)
+                self.assertIs(verified["origin_verified"], True)
+                expected = verified["receipt"]["result"]
+                self.assertEqual((expected["state"], expected["witness"]), (state, witness))
+                self.assertEqual(run(NORMAL, casefile, [*trusted, "--require-origin"]).stdout,
+                                 permitted.stdout)
+                diagnostic = run(NORMAL, shortfile)
+                self.assertEqual(diagnostic.returncode, 0, diagnostic.stderr)
+                tentative = json.loads(diagnostic.stdout)
+                self.assertIs(tentative["origin_verified"], False)
+                self.assertNotEqual(tentative["receipt"]["result"]["state"], state)
+
+                for f, flags, reason in [
+                    (casefile, [], b"origin verification is required"),
+                    (casefile, trusted[:2], b"origin verification is required"),
+                    (shortfile, trusted, b"differs from verified origin"),
+                    (stalefile, trusted, b"newer than packet horizon"),
+                    (casefile, trusted[:3] + ["0" * 64], b"hash mismatch"),
+                ]:
+                    with self.subTest(file=f.name, reason=reason):
+                        blocked = run(STRICT, f, flags)
+                        self.assertEqual(blocked.returncode, 2, blocked.stderr)
+                        self.assertEqual(blocked.stdout, b"")
+                        self.assertIn(b"status: rejected", blocked.stderr)
+                        self.assertIn(reason, blocked.stderr)

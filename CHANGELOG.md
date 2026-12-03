@@ -4,6 +4,8 @@
 
 This is a private development log, not a tagged release or a CI attestation.
 
+- Added `comptext-delta-decide`, an automation command that requires independent source verification and emits no receipt on rejection. Diagnostic receiving is unchanged.
+
 - Established model-independent, offline V1 point replay, receipt verification, bounded parsing and read-only fixture-bound MCP.
 - Added independent Node recomputation paths, a V1 Git-pinned handoff check, and local receipt inspection.
 - Added V2 intervals, recorded retractions, continuity comparison and scope-aware handoff with an optional full-origin comparison; automated acceptance should require that comparison.
