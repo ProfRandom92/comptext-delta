@@ -1,0 +1,298 @@
+{
+  "events": [
+    {
+      "kind": "assert",
+      "id": "cover-0",
+      "subject": "stock:bin-a",
+      "start": 2,
+      "end": null,
+      "recorded": 1,
+      "state": "PRESENT"
+    },
+    {
+      "kind": "assert",
+      "id": "count-1",
+      "subject": "stock:bin-a",
+      "start": 10,
+      "end": 20,
+      "recorded": 3,
+      "state": "ABSENT"
+    },
+    {
+      "kind": "assert",
+      "id": "hold-2",
+      "subject": "stock:bin-a",
+      "start": 10,
+      "end": 20,
+      "recorded": 5,
+      "state": "WITHDRAWN"
+    },
+    {
+      "kind": "assert",
+      "id": "shift-3",
+      "subject": "stock:bin-a",
+      "start": 20,
+      "end": 30,
+      "recorded": 6,
+      "state": "ABSENT"
+    },
+    {
+      "kind": "assert",
+      "id": "manual-4",
+      "subject": "stock:bin-a",
+      "start": 15,
+      "end": 18,
+      "recorded": 7,
+      "state": "PRESENT"
+    },
+    {
+      "kind": "retract",
+      "id": "void-hold",
+      "target": "hold-2",
+      "recorded": 10
+    },
+    {
+      "kind": "retract",
+      "id": "void-count",
+      "target": "count-1",
+      "recorded": 8
+    },
+    {
+      "kind": "assert",
+      "id": "other-bin",
+      "subject": "stock:bin-b",
+      "start": 10,
+      "end": 20,
+      "recorded": 2,
+      "state": "ABSENT"
+    }
+  ],
+  "checks": [
+    {
+      "label": "before-first-interval",
+      "subject": "stock:bin-a",
+      "effective": 1,
+      "recorded": 99,
+      "state": "UNKNOWN",
+      "witness": null,
+      "evidence_ids": [],
+      "retractions": []
+    },
+    {
+      "label": "target-not-known",
+      "subject": "stock:bin-a",
+      "effective": 10,
+      "recorded": 2,
+      "state": "PRESENT",
+      "witness": "cover-0",
+      "evidence_ids": [
+        "cover-0"
+      ],
+      "retractions": []
+    },
+    {
+      "label": "inclusive-start-and-record",
+      "subject": "stock:bin-a",
+      "effective": 10,
+      "recorded": 3,
+      "state": "ABSENT",
+      "witness": "count-1",
+      "evidence_ids": [
+        "cover-0",
+        "count-1"
+      ],
+      "retractions": []
+    },
+    {
+      "label": "same-start-newer-hold",
+      "subject": "stock:bin-a",
+      "effective": 10,
+      "recorded": 5,
+      "state": "WITHDRAWN",
+      "witness": "hold-2",
+      "evidence_ids": [
+        "cover-0",
+        "count-1",
+        "hold-2"
+      ],
+      "retractions": []
+    },
+    {
+      "label": "retract-non-winner",
+      "subject": "stock:bin-a",
+      "effective": 10,
+      "recorded": 8,
+      "state": "WITHDRAWN",
+      "witness": "hold-2",
+      "evidence_ids": [
+        "cover-0",
+        "hold-2"
+      ],
+      "retractions": [
+        {
+          "target": "count-1",
+          "by": "void-count"
+        }
+      ]
+    },
+    {
+      "label": "retract-winner-and-nonwinner",
+      "subject": "stock:bin-a",
+      "effective": 10,
+      "recorded": 10,
+      "state": "PRESENT",
+      "witness": "cover-0",
+      "evidence_ids": [
+        "cover-0"
+      ],
+      "retractions": [
+        {
+          "target": "count-1",
+          "by": "void-count"
+        },
+        {
+          "target": "hold-2",
+          "by": "void-hold"
+        }
+      ]
+    },
+    {
+      "label": "more-recent-effective-override",
+      "subject": "stock:bin-a",
+      "effective": 15,
+      "recorded": 7,
+      "state": "PRESENT",
+      "witness": "manual-4",
+      "evidence_ids": [
+        "cover-0",
+        "count-1",
+        "hold-2",
+        "manual-4"
+      ],
+      "retractions": []
+    },
+    {
+      "label": "same-override-even-after-other-two-removals",
+      "subject": "stock:bin-a",
+      "effective": 17,
+      "recorded": 10,
+      "state": "PRESENT",
+      "witness": "manual-4",
+      "evidence_ids": [
+        "cover-0",
+        "manual-4"
+      ],
+      "retractions": [
+        {
+          "target": "count-1",
+          "by": "void-count"
+        },
+        {
+          "target": "hold-2",
+          "by": "void-hold"
+        }
+      ]
+    },
+    {
+      "label": "manual-end-exclusive",
+      "subject": "stock:bin-a",
+      "effective": 18,
+      "recorded": 10,
+      "state": "PRESENT",
+      "witness": "cover-0",
+      "evidence_ids": [
+        "cover-0"
+      ],
+      "retractions": [
+        {
+          "target": "count-1",
+          "by": "void-count"
+        },
+        {
+          "target": "hold-2",
+          "by": "void-hold"
+        }
+      ]
+    },
+    {
+      "label": "immediately-before-adjacent-boundary",
+      "subject": "stock:bin-a",
+      "effective": 19,
+      "recorded": 5,
+      "state": "WITHDRAWN",
+      "witness": "hold-2",
+      "evidence_ids": [
+        "cover-0",
+        "count-1",
+        "hold-2"
+      ],
+      "retractions": []
+    },
+    {
+      "label": "adjacent-new-interval-not-yet-known",
+      "subject": "stock:bin-a",
+      "effective": 20,
+      "recorded": 5,
+      "state": "PRESENT",
+      "witness": "cover-0",
+      "evidence_ids": [
+        "cover-0"
+      ],
+      "retractions": []
+    },
+    {
+      "label": "adjacent-new-interval-known-old-removals-irrelevant",
+      "subject": "stock:bin-a",
+      "effective": 20,
+      "recorded": 10,
+      "state": "ABSENT",
+      "witness": "shift-3",
+      "evidence_ids": [
+        "cover-0",
+        "shift-3"
+      ],
+      "retractions": []
+    },
+    {
+      "label": "end-exclusive-unbounded-cover",
+      "subject": "stock:bin-a",
+      "effective": 30,
+      "recorded": 10,
+      "state": "PRESENT",
+      "witness": "cover-0",
+      "evidence_ids": [
+        "cover-0"
+      ],
+      "retractions": []
+    },
+    {
+      "label": "other-subject-isolation",
+      "subject": "stock:bin-b",
+      "effective": 10,
+      "recorded": 10,
+      "state": "ABSENT",
+      "witness": "other-bin",
+      "evidence_ids": [
+        "other-bin"
+      ],
+      "retractions": []
+    }
+  ],
+  "expected_ablation_mismatches": {
+    "no_ends": [
+      "manual-end-exclusive",
+      "adjacent-new-interval-not-yet-known",
+      "end-exclusive-unbounded-cover"
+    ],
+    "no_retractions": [
+      "retract-winner-and-nonwinner",
+      "manual-end-exclusive"
+    ],
+    "neither": [
+      "retract-winner-and-nonwinner",
+      "manual-end-exclusive",
+      "adjacent-new-interval-not-yet-known",
+      "end-exclusive-unbounded-cover"
+    ]
+  }
+}

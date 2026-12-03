@@ -40,3 +40,9 @@ evidence and retraction pairs), CLI replay/verification and a byte-exact legacy
 v1 fixture. No claims about real-world accuracy or performance. The Node verifier,
 MCP adapter and dashboard are not v2 yet. Next use an independently designed
 event family and pinned cross-runtime v2 vectors before promoting v2 interfaces.
+
+## Independent V2 fixture
+
+The [independent inventory oracle](docs/v2-independent-oracle.md) matched all
+14 pre-specified complete answers. No V2 production logic changed. Next pin
+cross-runtime v2 receipt vectors; existing Node/MCP/dashboard remain V1.
