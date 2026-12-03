@@ -157,3 +157,6 @@ CTD-CTX-002: eight frozen synthetic cases, BM25 and a maintained keyed baseline.
 
 [CTD-CTX-003](docs/shared-rule-experiment.md): central direct policy tied the
 graph on 16/16 decisions and on the number of policy edits. No new runtime.
+
+[CTD-CTX-004](docs/evidence-coherence-experiment.md): required presence is not
+copy coherence. A strict composite-key comparison matched 10/10 lab cases.
