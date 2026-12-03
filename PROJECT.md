@@ -179,3 +179,8 @@ adequate. No relative performance advantage demonstrated.
 selected the scoped MCP verifier and passed the same local tests. No relative
 selection advantage; retain the compiled packet as an optional proof sidecar.
 Next: compare a status-only local interface to a simple pinned manifest.
+
+[CTD-DOG-004](docs/minimum-status-results.md): direct pinned manifest and
+compiler projection tied 12/12 on immutable status queries; the direct
+version had materially lower measured in-process cost. No new MCP surface.
+Next: test a multi-revision workflow against an equally maintained manifest.
