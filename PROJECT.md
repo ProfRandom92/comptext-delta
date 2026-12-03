@@ -154,3 +154,6 @@ general retrieval superiority is claimed.
 
 See [the restore checklist transfer test](docs/context-restore-benchmark.md) for
 CTD-CTX-002: eight frozen synthetic cases, BM25 and a maintained keyed baseline.
+
+[CTD-CTX-003](docs/shared-rule-experiment.md): central direct policy tied the
+graph on 16/16 decisions and on the number of policy edits. No new runtime.
