@@ -1,0 +1,36 @@
+{
+  "schema": "comptext.delta.context-contract.v1",
+  "task": "restore-export-r2",
+  "required": [
+    "export"
+  ],
+  "obligations": {
+    "manifest": {
+      "subject": "copper:manifest",
+      "requires": []
+    },
+    "digest": {
+      "subject": "copper:digest",
+      "requires": [
+        "manifest",
+        "second-reader"
+      ]
+    },
+    "verify": {
+      "subject": "copper:test",
+      "requires": [
+        "digest"
+      ]
+    },
+    "second-reader": {
+      "subject": "copper:second-reader",
+      "requires": []
+    },
+    "export": {
+      "subject": "copper:export",
+      "requires": [
+        "verify"
+      ]
+    }
+  }
+}

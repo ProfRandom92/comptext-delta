@@ -1,0 +1,143 @@
+{
+  "text_byte_cap": 400,
+  "notes_cap": 5,
+  "queries": {
+    "verify": "restore manifest checksum validate restored copy",
+    "export": "validate restore manifest checksum export verification result"
+  },
+  "flat": {
+    "verify": [
+      "manifest",
+      "digest",
+      "test"
+    ],
+    "export": [
+      "manifest",
+      "digest",
+      "test",
+      "export"
+    ]
+  },
+  "updated_flat": {
+    "verify": [
+      "manifest",
+      "second-reader",
+      "digest",
+      "test"
+    ],
+    "export": [
+      "manifest",
+      "second-reader",
+      "digest",
+      "test",
+      "export"
+    ]
+  },
+  "cases": [
+    {
+      "case": "ordinary-verify",
+      "contract": "verify-r1",
+      "effective": 4,
+      "recorded": 3,
+      "witnesses": [
+        "m17",
+        "d17",
+        "v17"
+      ],
+      "blockers": []
+    },
+    {
+      "case": "ordinary-export",
+      "contract": "export-r1",
+      "effective": 4,
+      "recorded": 3,
+      "witnesses": [
+        "m17",
+        "d17",
+        "v17",
+        "x17"
+      ],
+      "blockers": []
+    },
+    {
+      "case": "correction-known",
+      "contract": "verify-r1",
+      "effective": 4,
+      "recorded": 5,
+      "witnesses": [],
+      "blockers": [
+        [
+          "digest",
+          "ABSENT",
+          "veto"
+        ]
+      ]
+    },
+    {
+      "case": "correction-not-effective",
+      "contract": "verify-r1",
+      "effective": 2,
+      "recorded": 5,
+      "witnesses": [
+        "m17",
+        "d17",
+        "v17"
+      ],
+      "blockers": []
+    },
+    {
+      "case": "retraction-known",
+      "contract": "verify-r1",
+      "effective": 4,
+      "recorded": 6,
+      "witnesses": [
+        "m17",
+        "d17",
+        "v17"
+      ],
+      "blockers": []
+    },
+    {
+      "case": "policy-change-witness-not-known",
+      "contract": "export-r2",
+      "effective": 4,
+      "recorded": 6,
+      "witnesses": [],
+      "blockers": [
+        [
+          "second-reader",
+          "UNKNOWN",
+          null
+        ]
+      ]
+    },
+    {
+      "case": "policy-change-both-present",
+      "contract": "export-r2",
+      "effective": 4,
+      "recorded": 7,
+      "witnesses": [
+        "m17",
+        "witness",
+        "d17",
+        "v17",
+        "x17"
+      ],
+      "blockers": []
+    },
+    {
+      "case": "witness-expires-on-boundary",
+      "contract": "verify-r2",
+      "effective": 10,
+      "recorded": 7,
+      "witnesses": [],
+      "blockers": [
+        [
+          "second-reader",
+          "UNKNOWN",
+          null
+        ]
+      ]
+    }
+  ]
+}

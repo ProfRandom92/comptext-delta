@@ -1,0 +1,25 @@
+{
+  "schema": "comptext.delta.context-contract.v1",
+  "task": "restore-verify-r1",
+  "required": [
+    "verify"
+  ],
+  "obligations": {
+    "manifest": {
+      "subject": "copper:manifest",
+      "requires": []
+    },
+    "digest": {
+      "subject": "copper:digest",
+      "requires": [
+        "manifest"
+      ]
+    },
+    "verify": {
+      "subject": "copper:test",
+      "requires": [
+        "digest"
+      ]
+    }
+  }
+}
