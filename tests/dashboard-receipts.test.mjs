@@ -162,3 +162,37 @@ test('real receiver CLI stdout feeds the offline view without upgrading trust', 
   assert.equal(elements.view.hidden,true);
   assert.equal(elements.view.children.length,0);
 });
+
+test('real verified MCP handoff reaches the offline dashboard', async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'delta-mcp-dashboard-'));
+  const packet=join(dir,'museum.packet.json');
+  t.after(()=>{
+    if(existsSync(packet))unlinkSync(packet);
+    rmdirSync(dir);
+  });
+  const python=process.env.PYTHON||'python';
+  const subject='museum:meteorite', source='examples/museum.json';
+  const anchor='c01202d6f74c3a50771f3fec1815a39f8bf799fc40aa08ef4df14b64e89556ca';
+  const generated=spawnSync(python,['-B','-m','comptext_delta.handoff',source,
+    '--subject',subject,'--effective','13','--through','7'],{encoding:'utf8',timeout:15000});
+  assert.equal(generated.status,0,generated.error?.message||generated.stderr);
+  writeFileSync(packet,generated.stdout,'utf8');
+  const frames=[
+    {id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},
+      clientInfo:{name:'dashboard-test',version:'1'}}},
+    {method:'notifications/initialized'},
+    {id:2,method:'tools/call',params:{name:'verified_handoff',arguments:{recorded:7}}},
+  ].map(frame=>JSON.stringify({jsonrpc:'2.0',...frame})).join('\n')+'\n';
+  const server=spawnSync(python,['-B','-m','comptext_delta.mcp_stdio','--scoped-packet',packet,
+    '--origin-source',source,'--origin-head',anchor,'--subject',subject,'--effective','13',
+    '--through','7'],{input:frames,encoding:'utf8',timeout:15000});
+  assert.equal(server.status,0,server.error?.message||server.stderr);
+  const [,reply]=server.stdout.trim().split('\n').map(line=>JSON.parse(line));
+  assert.equal(reply.id,2);
+  assert.equal(reply.result.structuredContent.origin_verified,true);
+  const {elements,pick}=harness();
+  await pick(fixture(reply.result.content[0].text,'verified-mcp.json'));
+  assert.equal(elements.view.hidden,false);
+  assert.match(elements.status.textContent,/Quellenpr\u00fcfung laut Export.*nicht unabh\u00e4ngig verifiziert/);
+  assert.match(elements.view.visibleText,/"PRESENT".*"standard-hours"/);
+});

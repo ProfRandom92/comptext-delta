@@ -189,6 +189,40 @@ projection does not authenticate the sender or authorize any action.
 mode remains available for explicitly unverified inspection.
 See [the scoped agent handoff pilot](docs/scoped-agent-handoff-pilot.md).
 
+## Local MCP: verified handoff
+
+The operator selects a V2 handoff packet, an authorized full source, its
+independently obtained **canonical origin digest**, and exactly one subject,
+effective date and maximum recorded cutoff. No hash is taken from the packet
+as a trust anchor. The process refuses to initialize unless the whole scoped
+packet matches the projection from that source. Files are loaded once at startup;
+restart to use a new snapshot.
+
+Reproduce with the synthetic museum fixture from the repository root:
+
+~~~powershell
+$packet = python -B -m comptext_delta.handoff examples/museum.json --subject museum:meteorite --effective 13 --through 7
+if ($LASTEXITCODE -ne 0) { throw 'Handoff generation failed' }
+New-Item -ItemType File -Path museum.packet.json -Value $packet -ErrorAction Stop | Out-Null
+python -B -m comptext_delta.mcp_stdio --scoped-packet museum.packet.json --origin-source examples/museum.json --origin-head c01202d6f74c3a50771f3fec1815a39f8bf799fc40aa08ef4df14b64e89556ca --subject museum:meteorite --effective 13 --through 7
+~~~
+
+Use a scratch working directory or choose a new output path before running the
+packet creation command; do not overwrite existing exports. The server exposes
+only **verified_handoff**. Its call arguments are **recorded** (for example 7),
+not filenames, source digests, subjects or effective dates. The result is the
+same scoped-result JSON as from **comptext-delta-decide** and can be saved as JSON
+and opened in the offline dashboard. The museum fixture returns **standard-hours**
+at recorded cutoff 7. A cutoff beyond the operator's bound returns a tool error
+with no receipt.
+
+The existing V1/V2 fixture modes and their tool names are unchanged. This is a
+read-only local stdio process, with no listener, no deployment, no registration,
+and no claim of changing runtime or organizational authorization. Do not mount
+real private sources for clients that are not entitled to see the projections.
+The offline dashboard continues to label the imported verification as reported,
+not independently verified there.
+
 ## Development
 
 See [local setup and CI policy](DEVELOPING.md), [agent workflow](AGENTS.md),
