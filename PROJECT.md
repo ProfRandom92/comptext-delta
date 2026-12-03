@@ -70,3 +70,14 @@ The existing local receipt explorer now renders both schemas, with labeled
 time cutoffs and separate V2 retraction pairs. Five Node DOM-harness tests use
 the actual synthetic receipts and check the invalid/race paths. No browser
 or live deployment was used. The pinned Git handoff verifier still uses V1.
+
+## Continuity diff (V2)
+
+One offline input snapshot, fixed subject/effective time, and two knowledge
+cutoffs. Independently designed checks show why a state-only diff misses
+evidence changes and why comparing surviving evidence IDs alone misses an
+assertion that was entered and retracted between snapshots. The positive demo
+matches the existing pinned V2 receipt head; the negative path rejects
+reversed windows without opening the input. No new service, no UI/API changes.
+Next: a practical independently designed handoff study with stale, missing
+or conflicting evidence, measuring how much context the diff actually saves.

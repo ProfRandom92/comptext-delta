@@ -125,3 +125,23 @@ retraction event; V1 stays unchanged as a contract. The page has no network
 access, does not follow files automatically, and labels integrity as
 **unverified**. Use the independent CLI verification above for integrity checks
 against an expected head; a receipt alone does not establish authority.
+
+## Compare two V2 knowledge cutoffs
+
+```sh
+python -B -m comptext_delta.continuity examples/intervals.json --subject x --effective 5 --before 8 --after 9
+```
+
+This offline command holds the original source snapshot, subject and effective
+time fixed and changes only the knowledge cutoff. It returns both replay
+heads, change class (`state`, `witness`, `evidence` or `none`), net additions
+and removals of evidence, newly effective retractions and the relevant
+recorded events in `(before, after]`. The example resolves `ABSENT` to
+`PRESENT` when `withdraw-correction` removes `corrected`.
+
+Equal cutoffs are allowed; reversed cutoffs are rejected. This is not a
+comparison of two source versions: both endpoints are recomputed from one
+source, and the reported events are the applicable window, not a
+counterfactual claim that each event changed the final state. Reported heads
+are replay outputs, not independent signatures or approvals. For a trusted
+check verify each endpoint separately against its independently known head.
