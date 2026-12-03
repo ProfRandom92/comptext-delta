@@ -1,0 +1,39 @@
+{
+  "schema": "comptext.delta.context-contract.v1",
+  "task": "resume-context",
+  "required": [
+    "context-next"
+  ],
+  "obligations": {
+    "goal": {
+      "subject": "delta:goal",
+      "requires": []
+    },
+    "revision": {
+      "subject": "delta:revision",
+      "requires": []
+    },
+    "tests": {
+      "subject": "delta:tests",
+      "requires": []
+    },
+    "limits": {
+      "subject": "delta:limits",
+      "requires": []
+    },
+    "context-finding": {
+      "subject": "delta:context-finding",
+      "requires": []
+    },
+    "context-next": {
+      "subject": "delta:context-next",
+      "requires": [
+        "goal",
+        "revision",
+        "tests",
+        "limits",
+        "context-finding"
+      ]
+    }
+  }
+}

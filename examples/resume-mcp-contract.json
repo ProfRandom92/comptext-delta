@@ -1,0 +1,39 @@
+{
+  "schema": "comptext.delta.context-contract.v1",
+  "task": "resume-mcp",
+  "required": [
+    "mcp-next"
+  ],
+  "obligations": {
+    "goal": {
+      "subject": "delta:goal",
+      "requires": []
+    },
+    "revision": {
+      "subject": "delta:revision",
+      "requires": []
+    },
+    "tests": {
+      "subject": "delta:tests",
+      "requires": []
+    },
+    "limits": {
+      "subject": "delta:limits",
+      "requires": []
+    },
+    "mcp-finding": {
+      "subject": "delta:mcp-finding",
+      "requires": []
+    },
+    "mcp-next": {
+      "subject": "delta:mcp-next",
+      "requires": [
+        "goal",
+        "revision",
+        "tests",
+        "limits",
+        "mcp-finding"
+      ]
+    }
+  }
+}

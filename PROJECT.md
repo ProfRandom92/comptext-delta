@@ -166,3 +166,7 @@ fixture bytes; matching labels alone falsely accept seven negative cases.
 
 [CTD-CTX-006](docs/wheel-byte-repro-experiment.md): two pinned local Wheel
 builds matched exactly; a changed build timestamp preserved members, not bytes.
+
+[CTD-DOG-001](docs/resume-dogfood-results.md): three local task packages
+and nine isolated planning responses, compared against document and manual
+handoffs. The compiled packet is a checkable sidecar, not native memory.

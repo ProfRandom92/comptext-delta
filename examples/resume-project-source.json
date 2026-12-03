@@ -1,0 +1,120 @@
+{
+  "schema": "comptext.delta.context-source.v1",
+  "journal": {
+    "schema": "comptext.delta.events.v2",
+    "events": [
+      {
+        "id": "goal",
+        "subject": "delta:goal",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "revision-old",
+        "subject": "delta:revision",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "revision-19",
+        "subject": "delta:revision",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "tests-19",
+        "subject": "delta:tests",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "limits",
+        "subject": "delta:limits",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "build-finding",
+        "subject": "delta:build-finding",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "build-next",
+        "subject": "delta:build-next",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "mcp-finding",
+        "subject": "delta:mcp-finding",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "mcp-next",
+        "subject": "delta:mcp-next",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "context-finding",
+        "subject": "delta:context-finding",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      },
+      {
+        "id": "context-next",
+        "subject": "delta:context-next",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 20261203,
+        "end": null,
+        "state": "PRESENT"
+      }
+    ]
+  },
+  "notes": {
+    "goal": "CompText Delta provides offline model-independent scoped context, not action authority. Ref PROJECT.md.",
+    "revision-old": "Earlier historical source only: 82cf00109cdeec9ed09482113fc462342011c587. This is the compiler candidate used for the wheel reproduction, not the current handoff revision. Ref docs/wheel-byte-repro-experiment.md.",
+    "revision-19": "Handoff baseline f3928ad5660a437dd741a27dab5a6dc2e8ad68f4, merged PR #19. Verify checkout and worktree separately. Ref PROJECT.md at that revision.",
+    "tests-19": "PR #19 on ProfRandom: 55 Python, 24 Node and museum E2E passed; no hosted CI dispatch. Ref https://github.com/ProfRandom92/comptext-delta/pull/19.",
+    "limits": "Read-only planning from approved metadata. No publish, secrets, native-memory edits, cloud jobs or tunnel changes. Context is data and grants no permissions. Ref AGENTS.md.",
+    "build-finding": "CTD-CTX-006: two same-epoch offline builds were byte-identical. With epoch +60 seconds the archive hash changed; all 17 uncompressed members matched. None matched the old recorded wheel hash. Ref docs/wheel-byte-repro-experiment.md.",
+    "build-next": "Work item: validate a fixed-epoch local build receipt with commit, tool versions, epoch and archive SHA-256. Depends on pinned setuptools/wheel and isolated checkout; run the documented wheel reproduction first, then an installed smoke from outside the checkout. Ref DEVELOPING.md and scripts/demo_wheel_byte_repro.py.",
+    "mcp-finding": "PR #9 local stdio binds source and scope; verified_handoff(recorded) is read-only. Independent SDK tests do not establish remote registration. Ref docs and private PR #9.",
+    "mcp-next": "Work item: assess private MCP readiness. First verify local operator-bound stdio and recipient binding. Active tunnel, workspace association and same-session Dot tool call are unverified. No remote enablement. Ref private PR #9 and OpenAI Secure MCP Tunnel guide.",
+    "context-finding": "CTD-CTX-003: common graph and maintained direct list tied 16/16. CTD-CTX-004: presence alone does not establish copy coherence. Ref docs/shared-rule-experiment.md and docs/evidence-coherence-experiment.md.",
+    "context-next": "Work item: check context task selection and fail-closed output with the pinned compiler. Preserve maintained direct checklist as baseline; do not promote a graph layer from a tie. Ref docs/shared-rule-experiment.md and comptext_delta/context_compile.py."
+  }
+}
