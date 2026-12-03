@@ -31,3 +31,12 @@ The standalone Node verifier now recomputes state, evidence selection, and the c
 ## No-chat handoff
 
 The [handoff pilot](docs/handoff-pilot.md) reproduced the pinned synthetic receipt in two fresh agent sessions with no manual intervention. It does not show a measurable format advantage. Keep the compact checklist; next try intentionally incomplete or stale handoffs with an explicit stop condition, before automating transport.
+
+## V2 replay and provenance boundary
+
+Separate Python interface with half-open intervals and append-only retractions.
+Five new tests include 1,568 SQLite cross-check queries (result, witness, live
+evidence and retraction pairs), CLI replay/verification and a byte-exact legacy
+v1 fixture. No claims about real-world accuracy or performance. The Node verifier,
+MCP adapter and dashboard are not v2 yet. Next use an independently designed
+event family and pinned cross-runtime v2 vectors before promoting v2 interfaces.

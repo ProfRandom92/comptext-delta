@@ -56,3 +56,29 @@ approved it. Does not check remote freshness or authorize actions.
 
 `node --test tests/handoff-gate.test.mjs tests/receipt-parity.test.mjs`
 runs the boundary and parity tests. The parity suite requires Python.
+
+## V2: intervals and recorded retractions (Python)
+
+```sh
+python -B -m comptext_delta.intervals replay examples/intervals.json --subject x --effective 5 --recorded 8
+python -B -m comptext_delta.intervals replay examples/intervals.json --subject x --effective 5 --recorded 9
+```
+
+The same effective time produces `ABSENT` / `corrected` before the retraction
+was recorded, and `PRESENT` / `original` once the retraction is known. A
+plain `WITHDRAWN` assertion is instead a state with its own validity interval.
+A true retraction never deletes the target event; the v2 receipt reports
+the effective target/retractor pairs separately from surviving evidence.
+
+A v2 assertion has one half-open validity interval `[start, end)` (`null`
+for no end) and one recorded time. Among applicable live assertions the greatest
+`(start, recorded)` wins. A retraction targets one strictly earlier assertion,
+applies to its whole interval as of the retraction's recorded time, and cannot
+be retracted itself. Ambiguous ranks/targets are rejected. There is no implicit
+v1 migration, partial retraction, or authorization implied by a receipt.
+
+Use `--receipt OUTPUT` to save a new receipt and
+`python -B -m comptext_delta.intervals verify OUTPUT --input ORIGINAL --head TRUSTED`
+to replay it. Verification uses the exact normalized set of source events, so an
+appended event requires a new receipt; retain the old source snapshot for old
+receipts. Existing v1 CLI, MCP, Node and dashboard interoperability remains v1.

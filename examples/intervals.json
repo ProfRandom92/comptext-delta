@@ -1,0 +1,53 @@
+{
+  "schema": "comptext.delta.events.v2",
+  "events": [
+    {
+      "kind": "assert",
+      "id": "original",
+      "subject": "x",
+      "start": 0,
+      "end": null,
+      "recorded": 1,
+      "state": "PRESENT"
+    },
+    {
+      "kind": "assert",
+      "id": "corrected",
+      "subject": "x",
+      "start": 5,
+      "end": 10,
+      "recorded": 6,
+      "state": "ABSENT"
+    },
+    {
+      "kind": "retract",
+      "id": "withdraw-correction",
+      "target": "corrected",
+      "recorded": 9
+    },
+    {
+      "kind": "assert",
+      "id": "status-withdrawn",
+      "subject": "x",
+      "start": 11,
+      "end": 13,
+      "recorded": 8,
+      "state": "WITHDRAWN"
+    },
+    {
+      "kind": "assert",
+      "id": "only-y",
+      "subject": "y",
+      "start": 0,
+      "end": null,
+      "recorded": 1,
+      "state": "PRESENT"
+    },
+    {
+      "kind": "retract",
+      "id": "withdraw-y",
+      "target": "only-y",
+      "recorded": 9
+    }
+  ]
+}
