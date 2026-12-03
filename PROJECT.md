@@ -151,3 +151,6 @@ witnesses; the compiler assembles a small ordered brief with no action executor.
 The dependency chain and blocked/recovered states are tested through the actual
 CLI and the installed command. The museum fixture is synthetic; no model or
 general retrieval superiority is claimed.
+
+See [the restore checklist transfer test](docs/context-restore-benchmark.md) for
+CTD-CTX-002: eight frozen synthetic cases, BM25 and a maintained keyed baseline.
