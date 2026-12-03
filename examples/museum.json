@@ -1,0 +1,47 @@
+{
+  "schema": "comptext.delta.events.v2",
+  "events": [
+    {
+      "kind": "assert",
+      "id": "standard-hours",
+      "subject": "museum:meteorite",
+      "start": 8,
+      "end": null,
+      "recorded": 1,
+      "state": "PRESENT"
+    },
+    {
+      "kind": "assert",
+      "id": "gallery-service",
+      "subject": "museum:meteorite",
+      "start": 12,
+      "end": 16,
+      "recorded": 4,
+      "state": "ABSENT"
+    },
+    {
+      "kind": "retract",
+      "id": "cancel-service",
+      "target": "gallery-service",
+      "recorded": 7
+    },
+    {
+      "kind": "assert",
+      "id": "loan-out",
+      "subject": "museum:meteorite",
+      "start": 16,
+      "end": 20,
+      "recorded": 3,
+      "state": "WITHDRAWN"
+    },
+    {
+      "kind": "assert",
+      "id": "ceramics-open",
+      "subject": "museum:ceramics",
+      "start": 10,
+      "end": 20,
+      "recorded": 2,
+      "state": "PRESENT"
+    }
+  ]
+}

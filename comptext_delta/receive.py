@@ -1,0 +1,80 @@
+"""Query a V2 handoff within its declared scope, with optional origin replay."""
+import argparse
+import hmac
+import re
+import sys
+
+from .__main__ import read
+from .contracts import canonical, day, fail, fields, key
+from .handoff import SCHEMA, prepare
+from .intervals import replay
+
+SHA = re.compile(r"[0-9a-f]{64}")
+
+
+def valid_sha(value):
+    return type(value) is str and SHA.fullmatch(value) is not None
+
+
+def require_scope(packet, subject, effective, recorded):
+    fields(packet, ("schema", "subject", "effective", "through", "origin_sha256", "data"))
+    if packet["schema"] != SCHEMA or not valid_sha(packet["origin_sha256"]):
+        fail("invalid scoped packet")
+    if key(subject) != key(packet["subject"]):
+        fail("subject outside packet scope")
+    if day(effective) != day(packet["effective"]):
+        fail("effective time outside packet scope")
+    if day(recorded) > day(packet["through"]):
+        fail("requested knowledge newer than packet horizon")
+
+
+def receive(packet, subject, effective, recorded, *, origin=None, expected_origin=None):
+    """Produce a scoped receipt; only the full origin can prove projection completeness."""
+    require_scope(packet, subject, effective, recorded)
+    if (origin is None) != (expected_origin is None):
+        fail("original source and independent hash are required together")
+    projection = prepare(packet["data"], subject, effective, packet["through"])
+    if canonical(projection["data"]) != canonical(packet["data"]):
+        fail("packet includes records outside its scope or not canonically ordered")
+    if origin is not None:
+        if not valid_sha(expected_origin):
+            fail("independent origin hash must be SHA-256")
+        expected = prepare(origin, subject, effective, packet["through"])
+        if not hmac.compare_digest(expected["origin_sha256"], expected_origin):
+            fail("independent origin hash mismatch")
+        if canonical(expected) != canonical(packet):
+            fail("packet differs from verified origin projection")
+    return {"schema": "comptext.delta.scoped-result.v1",
+            "origin_verified": origin is not None,
+            "receipt_scope": "scoped_projection",
+            "receipt": replay(packet["data"], subject, effective, recorded)}
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="python -m comptext_delta.receive")
+    parser.add_argument("packet")
+    parser.add_argument("--subject", required=True)
+    parser.add_argument("--effective", required=True, type=int)
+    parser.add_argument("--recorded", required=True, type=int)
+    parser.add_argument("--origin-source")
+    parser.add_argument("--origin-head")
+    args = parser.parse_args()
+    try:
+        if (args.origin_source is None) != (args.origin_head is None):
+            fail("original source and independent hash are required together")
+        if args.origin_head is not None and not valid_sha(args.origin_head):
+            fail("independent origin hash must be SHA-256")
+        packet = read(args.packet)
+        require_scope(packet, args.subject, args.effective, args.recorded)
+        origin = read(args.origin_source) if args.origin_source is not None else None
+        result = receive(packet, args.subject, args.effective, args.recorded,
+                         origin=origin, expected_origin=args.origin_head)
+        sys.stdout.buffer.write(canonical(result) + b"\n")
+        return 0
+    except (OSError, ValueError, TypeError, RecursionError) as error:
+        print(f"comptext-delta receive: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

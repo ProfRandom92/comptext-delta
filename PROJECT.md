@@ -90,3 +90,18 @@ fields on six synthetic pairs; the diff intentionally stays a concise
 change report. Neither format replaces the trusted full snapshot. Next:
 test another independently designed domain and reject attempts to reuse
 scoped packets outside their stated scope before wider integration.
+
+## Scoped V2 receiver
+
+Local receiver now enforces subject, effective time and maximum recorded cutoff.
+An independent museum family yielded five expected full/scoped answers, including
+retraction fallback and an adjacent validity boundary. A deliberately omitted
+row was internally consistent and therefore only verifiable using the original
+source and independent head; it was rejected in that mode.
+Pinned museum expected-result fixture SHA-256 (LF bytes):
+`6de850c40ea735d0bda096e25ad03d93b266173d80e7f35ef69bf6801e8b4101`.
+
+Next: exercise producer→receiver as a staged agent handoff in at least two
+trusted-source cases and two intentionally incomplete cases; record where
+verification is possible, and abstain rather than using unverified evidence as
+authority. Do not auto-publish or make the dashboard a decision authority.

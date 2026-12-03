@@ -159,3 +159,22 @@ that horizon, not for other queries. The origin hash is a pointer to the full
 source, not evidence that the sender omitted nothing relevant. Preserve the
 full source separately if independently verifying original receipt heads.
 See [the handoff benchmark](docs/continuity-handoff-benchmark.md).
+
+## Receive a scoped V2 handoff
+
+From a shell that preserves native stdout bytes:
+
+```sh
+python -B -m comptext_delta.handoff examples/museum.json --subject museum:meteorite --effective 13 --through 7 > museum.packet.json
+python -B -m comptext_delta.receive museum.packet.json --subject museum:meteorite --effective 13 --recorded 7
+```
+
+The receiver rejects the wrong subject, wrong effective time and a knowledge
+cutoff beyond the packet before replay. A locally consistent packet returns
+`origin_verified:false` when the original has not been checked. To check for
+omitted or modified rows, provide both `--origin-source` and an independently
+trusted `--origin-head`; the receiver hashes the full source and regenerates
+the expected scoped subset. For the shipped museum fixture, use
+`c01202d6f74c3a50771f3fec1815a39f8bf799fc40aa08ef4df14b64e89556ca` with `examples/museum.json`.
+The resulting receipt still identifies the **projection**, not the full source.
+This is source comparison, not authorship or authority verification.

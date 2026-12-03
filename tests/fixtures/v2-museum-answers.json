@@ -1,0 +1,64 @@
+[
+  {
+    "subject": "museum:meteorite",
+    "effective": 13,
+    "recorded": 3,
+    "state": "PRESENT",
+    "witness": "standard-hours",
+    "evidence_ids": [
+      "standard-hours"
+    ],
+    "retractions": []
+  },
+  {
+    "subject": "museum:meteorite",
+    "effective": 13,
+    "recorded": 4,
+    "state": "ABSENT",
+    "witness": "gallery-service",
+    "evidence_ids": [
+      "standard-hours",
+      "gallery-service"
+    ],
+    "retractions": []
+  },
+  {
+    "subject": "museum:meteorite",
+    "effective": 13,
+    "recorded": 7,
+    "state": "PRESENT",
+    "witness": "standard-hours",
+    "evidence_ids": [
+      "standard-hours"
+    ],
+    "retractions": [
+      {
+        "target": "gallery-service",
+        "by": "cancel-service"
+      }
+    ]
+  },
+  {
+    "subject": "museum:meteorite",
+    "effective": 16,
+    "recorded": 7,
+    "state": "WITHDRAWN",
+    "witness": "loan-out",
+    "evidence_ids": [
+      "standard-hours",
+      "loan-out"
+    ],
+    "retractions": []
+  },
+  {
+    "subject": "museum:ceramics",
+    "effective": 13,
+    "recorded": 7,
+    "state": "PRESENT",
+    "witness": "ceramics-open",
+    "evidence_ids": [
+      "ceramics-open"
+    ],
+    "retractions": []
+  }
+]
