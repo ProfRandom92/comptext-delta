@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .contracts import MAX_BYTES, canonical, decode_envelope, fields, load
 from .replay import replay
+from .receive import receive, require_scope
 from . import intervals
 
 PROTOCOL = "2025-06-18"
@@ -50,6 +51,30 @@ MODES = {
 }
 
 
+TOOL_VERIFIED_HANDOFF = {
+    "name": "verified_handoff",
+    "description": ("Read a verified V2 handoff bound to the operator's source, "
+                    "subject and effective date. Set only the knowledge cutoff."),
+    "inputSchema": {
+        "type": "object",
+        "properties": {"recorded": TOOL["inputSchema"]["properties"]["recorded"]},
+        "required": ["recorded"],
+        "additionalProperties": False,
+    },
+    "outputSchema": {
+        "type": "object",
+        "properties": {
+            "schema": {"const": "comptext.delta.scoped-result.v1"},
+            "origin_verified": {"const": True},
+            "receipt_scope": {"const": "scoped_projection"},
+            "receipt": {"type": "object"},
+        },
+        "required": ["schema", "origin_verified", "receipt_scope", "receipt"],
+    },
+    "annotations": {"readOnlyHint": True, "openWorldHint": False},
+}
+
+
 def result(msg_id, value):
     return {"jsonrpc": "2.0", "id": msg_id, "result": value}
 
@@ -59,9 +84,15 @@ def error(msg_id, code, message):
 
 
 class Session:
-    def __init__(self, envelope, event_version='v1'):
-        self.tool, _, self.replay = MODES[event_version]
-        self.envelope = envelope
+    def __init__(self, envelope, event_version="v1", *, verified_handoff=None):
+        if verified_handoff is None:
+            self.tool, _, replay_fixture = MODES[event_version]
+            self.call = lambda **arguments: replay_fixture(envelope, **arguments)
+            self.tool_error = "Invalid replay arguments"
+        else:
+            self.tool = TOOL_VERIFIED_HANDOFF
+            self.call = verified_handoff
+            self.tool_error = "Invalid or out-of-scope knowledge cutoff"
         self.state = "new"
 
     def handle(self, request):
@@ -106,12 +137,12 @@ class Session:
                 return error(msg_id, -32602, "Unknown tool or invalid call params")
             try:
                 arguments = params.get("arguments")
-                fields(arguments, ("subject", "effective", "recorded"))
-                receipt = self.replay(self.envelope, **arguments)
+                fields(arguments, self.tool["inputSchema"]["required"])
+                receipt = self.call(**arguments)
             except ValueError:
                 return result(msg_id, {
                     "isError": True,
-                    "content": [{"type": "text", "text": "Invalid replay arguments"}],
+                    "content": [{"type": "text", "text": self.tool_error}],
                 })
             return result(msg_id, {
                 "content": [{"type": "text", "text": canonical(receipt).decode("ascii")}],
@@ -120,8 +151,8 @@ class Session:
         return error(msg_id, -32601, "Method not found")
 
 
-def serve(envelope, stdin, stdout, event_version="v1"):
-    session = Session(envelope, event_version)
+def serve(envelope, stdin, stdout, event_version="v1", *, verified_handoff=None):
+    session = Session(envelope, event_version, verified_handoff=verified_handoff)
     while True:
         line = stdin.readline(MAX_LINE + 1)
         if not line:
@@ -141,22 +172,62 @@ def serve(envelope, stdin, stdout, event_version="v1"):
             stdout.flush()
 
 
+def read_fixture(path):
+    if not stat.S_ISREG(path.stat().st_mode):
+        raise ValueError("fixture must be a regular file")
+    with path.open("rb") as stream:
+        return load(stream.read(MAX_BYTES + 1))
+
+
+def bind_handoff(packet, origin, head, subject, effective, through):
+    require_scope(packet, subject, effective, through)
+    if packet["through"] != through:
+        raise ValueError("packet horizon does not match the operator's scope")
+
+    def query(recorded):
+        return receive(packet, subject, effective, recorded, origin=origin, expected_origin=head)
+
+    # Refuse to start a protocol session until the entire configured projection has been verified.
+    query(through)
+    return query
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m comptext_delta.mcp_stdio")
-    parser.add_argument("--fixture", required=True, type=Path)
-    parser.add_argument("--event-version", choices=MODES, default="v1",
-                        help="fixture event schema; v2 must be selected explicitly")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--fixture", type=Path)
+    source.add_argument("--scoped-packet", type=Path)
+    parser.add_argument("--event-version", choices=MODES,
+                        help="fixture event schema; defaults to v1 in fixture mode")
+    parser.add_argument("--origin-source", type=Path)
+    parser.add_argument("--origin-head")
+    parser.add_argument("--subject")
+    parser.add_argument("--effective", type=int)
+    parser.add_argument("--through", type=int)
     args = parser.parse_args(argv)
+    scope = (args.origin_source, args.origin_head, args.subject, args.effective, args.through)
+    if args.scoped_packet is not None:
+        if args.event_version is not None or any(x is None for x in scope):
+            parser.error("scoped mode requires origin-source, origin-head, subject, effective and through")
+        try:
+            packet = read_fixture(args.scoped_packet)
+            origin = read_fixture(args.origin_source)
+            query = bind_handoff(packet, origin, args.origin_head,
+                                 args.subject, args.effective, args.through)
+        except (OSError, ValueError):
+            print("comptext-delta MCP: unable to verify configured handoff", file=sys.stderr)
+            return 2
+        return serve(None, sys.stdin.buffer, sys.stdout.buffer, verified_handoff=query)
+    if any(x is not None for x in scope):
+        parser.error("origin and scope flags are only valid with a scoped packet")
+    event_version = args.event_version or "v1"
     try:
-        if not stat.S_ISREG(args.fixture.stat().st_mode):
-            raise ValueError("fixture must be a regular file")
-        with args.fixture.open("rb") as stream:
-            envelope = load(stream.read(MAX_BYTES + 1))
-        MODES[args.event_version][1](envelope)
+        envelope = read_fixture(args.fixture)
+        MODES[event_version][1](envelope)
     except (OSError, ValueError):
         print("comptext-delta MCP: unable to open or validate fixture", file=sys.stderr)
         return 2
-    return serve(envelope, sys.stdin.buffer, sys.stdout.buffer, args.event_version)
+    return serve(envelope, sys.stdin.buffer, sys.stdout.buffer, event_version)
 
 
 if __name__ == "__main__":
