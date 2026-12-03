@@ -12,7 +12,7 @@ const ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}(?![\s\S])/;
 const SHA = /^[a-f0-9]{64}(?![\s\S])/;
 const fail = (message) => { throw new Error(message); };
 
-function readBounded(path) {
+export function readBounded(path) {
   const fd = openSync(path, 'r');
   try {
     if (!fstatSync(fd).isFile()) fail('expected a regular file');

@@ -46,3 +46,13 @@ event family and pinned cross-runtime v2 vectors before promoting v2 interfaces.
 The [independent inventory oracle](docs/v2-independent-oracle.md) matched all
 14 pre-specified complete answers. No V2 production logic changed. Next pin
 cross-runtime v2 receipt vectors; existing Node/MCP/dashboard remain V1.
+
+## V2 cross-runtime parity
+
+Node now reimplements the V2 replay and uses the existing bounded JSON parser
+and canonical encoding helpers. The 14 independently specified inventory cases
+match Python byte for byte; the frozen receipt hash vector file SHA-256 is
+`28e04e8bef930e9788eb1d8e0df024806e1dedf87af1a0020ffbfa5b13232302` (LF file bytes).
+The demo is verifiable without Python using the independent expected fixture
+head in README. No interface switched implicitly. Next: opt-in V2 in a narrow
+read-only surface, keep V1 defaults and test mixed-version rejection.

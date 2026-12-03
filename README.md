@@ -82,3 +82,15 @@ Use `--receipt OUTPUT` to save a new receipt and
 to replay it. Verification uses the exact normalized set of source events, so an
 appended event requires a new receipt; retain the old source snapshot for old
 receipts. Existing v1 CLI, MCP, Node and dashboard interoperability remains v1.
+
+## Verify a V2 receipt with Node
+
+```sh
+node tools/verify-intervals.mjs examples/intervals.receipt.json examples/intervals.json --head 9c41a8bb8f58b7f5fd5d04a013b28cd4ce53a7ca8375bb779da6c1df6a49f20a
+```
+
+This standalone command needs neither Python nor npm packages. It rebuilds the
+entire receipt from the original source, including the ordered retraction
+trail. The example head is fixed separately here; supply an independently
+trusted head for any other artifact. V1 and V2 verifiers remain separate. The
+pinned Git handoff helper, MCP adapter and receipt dashboard still handle V1.
