@@ -160,3 +160,6 @@ graph on 16/16 decisions and on the number of policy edits. No new runtime.
 
 [CTD-CTX-004](docs/evidence-coherence-experiment.md): required presence is not
 copy coherence. A strict composite-key comparison matched 10/10 lab cases.
+
+[CTD-CTX-005](docs/artifact-byte-experiment.md): 9/9 outcomes with pinned
+fixture bytes; matching labels alone falsely accept seven negative cases.
