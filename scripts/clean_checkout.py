@@ -115,6 +115,23 @@ def main():
         wrong = run([*compare_sources[:-1], old_pin],base,True,check=False)
         if wrong.returncode != 2 or wrong.stdout or b"new source SHA-256 mismatch" not in wrong.stderr:
             raise RuntimeError("installed two-source comparison accepted a wrong new pin")
+        build_context = [binary/("comptext-delta-compile-context"+suffix),
+                         source/"examples/context-museum-source.json",
+                         source/"examples/context-museum-contract.json",
+                         "--source-sha256", "3d1a8b871257af195aa310c64797338ae80b770373f99bcfebdac4a005516711",
+                         "--contract-sha256", "77db6cfa0816d8e4f10583c5a7592365696711bed8788c8dce4b9c97b06e1e58",
+                         "--effective", "10", "--recorded"]
+        brief = json.loads(run([*build_context,"4"],base,True).stdout)
+        if (brief["authorizes_action"] is not False
+                or [row["witness"] for row in brief["context"]] !=
+                ["local-map", "route-lift", "opening-note"]):
+            raise RuntimeError("installed context compiler did not resolve transitive obligations")
+        unavailable = run([*build_context,"5"],base,True,check=False)
+        if unavailable.returncode != 3 or json.loads(unavailable.stdout)["context"]:
+            raise RuntimeError("installed context compiler released a partial blocked brief")
+        over_budget = run([*build_context,"7","--max-bytes","64"],base,True,check=False)
+        if over_budget.returncode != 2 or over_budget.stdout:
+            raise RuntimeError("installed context compiler released an oversized brief")
         rejected = run(decide,base,True,check=False)
         if rejected.returncode != 2 or rejected.stdout or b"status: rejected" not in rejected.stderr:
             raise RuntimeError("installed strict command accepted missing origin")
@@ -126,6 +143,7 @@ def main():
                           "installed_atomic_series_verified":True,
                           "installed_window_verified":True,
                           "installed_snapshot_comparison_verified":True,
+                          "installed_context_compiler_verified":True,
                           "runtime_dependencies":"none"}))
 
 

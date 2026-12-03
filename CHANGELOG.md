@@ -4,6 +4,7 @@
 
 This is a private development log, not a tagged release or a CI attestation.
 
+- Added `comptext-delta-compile-context` with a pinned obligation graph, bounded evidence selection and read-only demo.
 - Added `comptext-delta-compare` for two pinned V2 journals: source change, prior scoped history, and later visible events are reported separately.
 - The offline explorer now shows both endpoints and the ordered event list in a scoped window export. It does not certify the export or its claims.
 - Added strict `--recorded-window BEFORE AFTER` to show ordered changes between two cutoffs in the same verified handoff, even when both endpoint winners match.

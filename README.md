@@ -85,6 +85,20 @@ at most the first 100 events; the exported JSON is unchanged.
 You can also open [the included V2 receipt](examples/intervals.receipt.json) or a
 single-cutoff receiver export. Multi-line series (NDJSON) are not supported.
 
+## Compile a task-specific context brief
+
+`python -B scripts/demo_context.py` runs an offline museum guide from a
+[source](examples/context-museum-source.json) and a separately pinned
+[obligation contract](examples/context-museum-contract.json). Opening
+instructions require a step-free route, which in turn requires an offline map.
+Delta emits only the applicable notes and their assertion IDs. At knowledge day 5
+the lift is under review: the compiler emits blockers but no operational text.
+By day 7 the blocking assertion has been retracted and the brief is ready again.
+
+The installed command is `comptext-delta-compile-context`.
+See [inputs, safeguards and comparison](docs/context-compiler.md).
+This is an offline context compiler, not an executor or an access-policy engine.
+
 ## Interfaces
 
 | Interface | Use it for | Boundary |

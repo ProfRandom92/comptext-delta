@@ -19,6 +19,7 @@ comptext-delta-receive = "comptext_delta.receive:main"
 comptext-delta-decide = "comptext_delta.receive:decision_main"
 comptext-delta-continuity = "comptext_delta.continuity:main"
 comptext-delta-compare = "comptext_delta.snapshots:main"
+comptext-delta-compile-context = "comptext_delta.context_compile:main"
 
 [tool.setuptools]
 packages = ["comptext_delta"]

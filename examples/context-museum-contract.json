@@ -1,0 +1,25 @@
+{
+  "obligations": {
+    "map": {
+      "requires": [],
+      "subject": "museum:offline-map"
+    },
+    "opening": {
+      "requires": [
+        "route"
+      ],
+      "subject": "museum:opening"
+    },
+    "route": {
+      "requires": [
+        "map"
+      ],
+      "subject": "museum:step-free"
+    }
+  },
+  "required": [
+    "opening"
+  ],
+  "schema": "comptext.delta.context-contract.v1",
+  "task": "museum-opening-brief"
+}
