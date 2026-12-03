@@ -114,3 +114,12 @@ Use strict `--require-origin` for decision automation; leave diagnostic mode
 explicitly unverified. Next: test a multi-subject handoff where scoped packets
 overlap and compare a deduplicated batch with single-packet results before
 considering any transport integration.
+
+## P0 foundation
+
+[Foundation evidence](docs/foundation-verification.md) records the verified
+clean checkout, offline wheel install and strict installed end-to-end demo,
+and why hosted CI remains pending. Pick up approved work from the
+[roadmap](docs/ROADMAP.md) and [private issues](https://github.com/ProfRandom92/comptext-delta/issues).
+The [scoped handoff pilot](docs/scoped-agent-handoff-pilot.md) remains the
+starting point for the independent batching experiment, not a transport rollout.

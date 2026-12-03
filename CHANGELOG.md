@@ -1,0 +1,13 @@
+# Changelog
+
+## Unreleased
+
+This is a private development log, not a tagged release or a CI attestation.
+
+- Established model-independent, offline V1 point replay, receipt verification, bounded parsing and read-only fixture-bound MCP.
+- Added independent Node recomputation paths, a V1 Git-pinned handoff check, and local receipt inspection.
+- Added V2 intervals, recorded retractions, continuity comparison and scope-aware handoff with an optional full-origin comparison; automated acceptance should require that comparison.
+- Added an offline authenticated SQLite event inbox prototype, not a hosted transport.
+- Documented acceptance gates, an offline trust-boundary ADR, and owner-only disclosure. See [the roadmap](docs/ROADMAP.md) and [provenance](PROVENANCE.md).
+
+Schema versions are independent of software release versions.

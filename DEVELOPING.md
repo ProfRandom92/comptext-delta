@@ -1,0 +1,60 @@
+# Developing CompText Δ
+
+Start with [AGENTS.md](AGENTS.md), [roadmap](docs/ROADMAP.md), [changelog](CHANGELOG.md)
+and [provenance](PROVENANCE.md). Stay in the private repository.
+
+## Local quick start
+
+Reference versions: Python 3.12.10, Node 24.16.0 and Git. The installable core
+supports Python 3.10+ and has no runtime dependencies. The reference build
+tools are pinned in `pyproject.toml` (setuptools 80.9.0, wheel 0.45.1). On a new
+machine obtain those build tools in your isolated environment via an approved
+package source; no extra packages are necessary for the running core.
+
+```sh
+python -B scripts/validate.py all
+python -B scripts/repo_guard.py
+python -m pip wheel --no-build-isolation --no-deps --wheel-dir dist .
+```
+
+Create a fresh venv and run its Python with
+`-m pip install --no-index --no-deps dist/comptext_delta-0.1.0-py3-none-any.whl`.
+The installed console names include `comptext-delta`,
+`comptext-delta-intervals`, `comptext-delta-mcp`, `comptext-delta-handoff`,
+`comptext-delta-receive` and `comptext-delta-continuity`.
+
+For the canonical verification, run
+`python -B scripts/clean_checkout.py FULL_COMMIT_SHA`. It clones local Git
+objects into a new temporary directory, verifies the clean revision, scans
+tracked blobs, runs tests, builds offline, installs into a fresh venv and runs
+an installed strict sender/receiver E2E outside the source checkout. It
+requires the pinned build tools already available; there is no network
+installation in the validation. This is reproducibility of the workflow, not
+a claim that separate wheel archives have identical bytes.
+
+## CI, review and privacy
+
+Work on a topic branch and use a private PR. One reviewer checks the snapshot,
+scope, golden outputs and secret scan. Review can be delegated independently
+for a documented local check; the repo does not claim server-enforced branch
+rules. Merge only the reviewed revision. For stages, run
+`python -B scripts/repo_guard.py --index` before committing. The heuristic
+scanner checks known formats and tracked/staged files only, not untracked
+files, external stores or secret history. Do not equate zero findings with proof
+of absence. No private research or backup, raw inputs, credentials or logs.
+
+Hosted CI is manual-only on one standard runner, with no scheduled or push/PR
+trigger, cache upload or artifact retention. The workflow input is an operator
+attestation, not a spending control. Do not dispatch until a no-overage guard
+and sufficient included allowance are verified at the account level.
+[GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+and [budget controls](https://docs.github.com/en/billing/how-tos/set-up-budgets).
+If a private project on the current plan cannot enforce required PR checks,
+continue the documented review gate rather than changing visibility or plan.
+
+## Native task boundary
+
+ProfRandom is the verified local Windows execution path. A separate native
+Work task, a cloud thread, and a linked Codex Cloud environment are different
+capabilities. See [the prepared Codex Cloud smoke handoff](docs/codex-cloud-smoke.md).
+No cloud environment or run is implied by a local validation.

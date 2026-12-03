@@ -183,3 +183,10 @@ For automated consumers, add `--require-origin` to the receiver command:
 without both the original and an independent hash, it exits nonzero without a
 receipt. Diagnostic mode remains available for explicitly unverified inspection.
 See [the scoped agent handoff pilot](docs/scoped-agent-handoff-pilot.md).
+
+## Development
+
+See [local setup and CI policy](DEVELOPING.md), [agent workflow](AGENTS.md),
+and [roadmap](docs/ROADMAP.md). Build/install and validation commands are
+local by default. Hosted CI must not be dispatched before confirming quota
+and a no-overage guard.
