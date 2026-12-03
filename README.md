@@ -145,3 +145,17 @@ source, and the reported events are the applicable window, not a
 counterfactual claim that each event changed the final state. Reported heads
 are replay outputs, not independent signatures or approvals. For a trusted
 check verify each endpoint separately against its independently known head.
+
+## Export a scoped V2 journal for handoff
+
+```sh
+python -B -m comptext_delta.handoff examples/intervals.json --subject x --effective 5 --through 9
+```
+
+The packet contains the applicable assertions and their retractions through
+the requested knowledge horizon. Its `data` can be replayed as a V2 source
+for the declared subject and effective time at knowledge cutoffs at or below
+that horizon, not for other queries. The origin hash is a pointer to the full
+source, not evidence that the sender omitted nothing relevant. Preserve the
+full source separately if independently verifying original receipt heads.
+See [the handoff benchmark](docs/continuity-handoff-benchmark.md).

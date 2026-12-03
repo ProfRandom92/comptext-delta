@@ -81,3 +81,12 @@ matches the existing pinned V2 receipt head; the negative path rejects
 reversed windows without opening the input. No new service, no UI/API changes.
 Next: a practical independently designed handoff study with stale, missing
 or conflicting evidence, measuring how much context the diff actually saves.
+
+## Scoped V2 transfer baseline
+
+A real local CLI now emits query-scoped journals, following the benchmark
+counterexample to diff-only handoff. Scoped packets preserve all six answer
+fields on six synthetic pairs; the diff intentionally stays a concise
+change report. Neither format replaces the trusted full snapshot. Next:
+test another independently designed domain and reject attempts to reuse
+scoped packets outside their stated scope before wider integration.
