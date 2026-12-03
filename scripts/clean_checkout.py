@@ -72,6 +72,17 @@ def main():
         verified = run([*decide,"--origin-source",sample,"--origin-head",ORIGIN],base,True)
         if verified.stdout != result.stdout or b"status: origin_verified" not in verified.stderr:
             raise RuntimeError("installed strict command differs from legacy strict receiver")
+        series = [binary/("comptext-delta-decide"+suffix),packet,"--subject",
+                  "museum:meteorite","--effective","13","--recorded-series","4","7",
+                  "--origin-source",sample,"--origin-head",ORIGIN]
+        lines = run(series,base,True).stdout.splitlines()
+        if len(lines) != 2 or [json.loads(line)["receipt"]["result"]["witness"] for line in lines] != [
+                "gallery-service", "standard-hours"]:
+            raise RuntimeError("installed strict series output mismatch")
+        blocked_series = run([*series[:9],"8",*series[9:]],base,True,check=False)
+        if (blocked_series.returncode != 2 or blocked_series.stdout
+                or b"newer than packet horizon" not in blocked_series.stderr):
+            raise RuntimeError("installed strict series emitted a partial result")
         rejected = run(decide,base,True,check=False)
         if rejected.returncode != 2 or rejected.stdout or b"status: rejected" not in rejected.stderr:
             raise RuntimeError("installed strict command accepted missing origin")
@@ -80,6 +91,7 @@ def main():
                           "wheel_sha256":sha256(wheel.read_bytes()).hexdigest(),
                           "installed_origin_verified":True,"witness":"standard-hours",
                           "installed_decision_missing_origin_rejected":True,
+                          "installed_atomic_series_verified":True,
                           "runtime_dependencies":"none"}))
 
 

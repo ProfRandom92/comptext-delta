@@ -90,3 +90,41 @@ class DecisionTest(unittest.TestCase):
                         self.assertEqual(blocked.stdout, b"")
                         self.assertIn(b"status: rejected", blocked.stderr)
                         self.assertIn(reason, blocked.stderr)
+
+    def test_strict_series_matches_ordered_single_receipts_and_rejects_atomically(self):
+        source=Path("examples/museum.json")
+        anchor="c01202d6f74c3a50771f3fec1815a39f8bf799fc40aa08ef4df14b64e89556ca"
+        with tempfile.TemporaryDirectory() as work:
+            packet=Path(work)/"packet.json"
+            packet.write_bytes(canonical(prepare(json.loads(source.read_bytes()),
+                                                 "museum:meteorite",13,7)))
+            command=[*STRICT,str(packet),"--subject","museum:meteorite","--effective","13"]
+            origin=["--origin-source",str(source),"--origin-head",anchor]
+            def run(args):
+                return subprocess.run([*command,*args],capture_output=True,timeout=10)
+            series=run(["--recorded-series","7","4","7",*origin])
+            self.assertEqual(series.returncode,0,series.stderr)
+            expected=b"".join(run(["--recorded",day,*origin]).stdout for day in ("7","4","7"))
+            self.assertEqual(series.stdout,expected)
+            self.assertEqual([json.loads(r)["receipt"]["result"]["witness"]
+                              for r in series.stdout.splitlines()],
+                             ["standard-hours","gallery-service","standard-hours"])
+            for arguments,reason in (
+                (["--recorded-series","4","8",*origin],b"newer than packet horizon"),
+                (["--recorded-series","4","7"],b"origin verification is required"),
+                (["--recorded-series",*(["4"]*65),*origin],b"at most 64"),
+                (["--recorded","7","--recorded-series","4",*origin],b"not allowed"),
+            ):
+                with self.subTest(reason=reason):
+                    rejected=run(arguments)
+                    self.assertEqual(rejected.returncode,2,rejected.stderr)
+                    self.assertEqual(rejected.stdout,b"")
+                    self.assertIn(reason,rejected.stderr)
+            bounded=[*command]
+            bounded[3] = ("import comptext_delta.receive as r; r.MAX_SERIES_BYTES=2000; "
+                          "raise SystemExit(r.decision_main())")
+            limited=subprocess.run([*bounded,"--recorded-series","4","7",*origin],
+                                   capture_output=True,timeout=10)
+            self.assertEqual(limited.returncode,2,limited.stderr)
+            self.assertEqual(limited.stdout,b"")
+            self.assertIn(b"output exceeds 8 MiB",limited.stderr)
