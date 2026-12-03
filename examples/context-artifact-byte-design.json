@@ -1,0 +1,64 @@
+{
+  "experiment": "CTD-CTX-005",
+  "scope": "copper",
+  "copy": "C17",
+  "revision": 1,
+  "recorded": 3,
+  "effective": 4,
+  "cases": [
+    {
+      "name": "match",
+      "artifact": "abc",
+      "change": "none",
+      "expected": "verified"
+    },
+    {
+      "name": "same-label-different-bytes",
+      "artifact": "abd",
+      "change": "none",
+      "expected": "byte-mismatch"
+    },
+    {
+      "name": "same-label-extra-newline",
+      "artifact": "abc\n",
+      "change": "none",
+      "expected": "byte-mismatch"
+    },
+    {
+      "name": "missing-file",
+      "artifact": null,
+      "change": "none",
+      "expected": "missing-file"
+    },
+    {
+      "name": "missing-binding",
+      "artifact": "abc",
+      "change": "missing",
+      "expected": "missing-binding"
+    },
+    {
+      "name": "wrong-source",
+      "artifact": "abc",
+      "change": "source",
+      "expected": "snapshot-mismatch"
+    },
+    {
+      "name": "stale-cutoff",
+      "artifact": "abc",
+      "change": "stale",
+      "expected": "stale-binding"
+    },
+    {
+      "name": "self-rehashed-binding",
+      "artifact": "abd",
+      "change": "rewrite",
+      "expected": "binding-untrusted"
+    },
+    {
+      "name": "wrong-copy-label",
+      "artifact": "abc",
+      "change": "label",
+      "expected": "label-mismatch"
+    }
+  ]
+}
