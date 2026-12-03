@@ -170,3 +170,7 @@ builds matched exactly; a changed build timestamp preserved members, not bytes.
 [CTD-DOG-001](docs/resume-dogfood-results.md): three local task packages
 and nine isolated planning responses, compared against document and manual
 handoffs. The compiled packet is a checkable sidecar, not native memory.
+
+[CTD-DOG-002](docs/resume-execution-results.md): all three context arms
+completed the same real read-only check once the tool-return budget was
+adequate. No relative performance advantage demonstrated.
