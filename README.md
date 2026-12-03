@@ -89,7 +89,7 @@ Use `--receipt OUTPUT` to save a new receipt and
 `python -B -m comptext_delta.intervals verify OUTPUT --input ORIGINAL --head TRUSTED`
 to replay it. Verification uses the exact normalized set of source events, so an
 appended event requires a new receipt; retain the old source snapshot for old
-receipts. Existing v1 CLI, MCP, Node and dashboard interoperability remains v1.
+receipts. The V1 CLI remains independent; see the V2 interfaces below.
 
 ## Verify a V2 receipt with Node
 
@@ -101,7 +101,7 @@ This standalone command needs neither Python nor npm packages. It rebuilds the
 entire receipt from the original source, including the ordered retraction
 trail. The example head is fixed separately here; supply an independently
 trusted head for any other artifact. V1 and V2 verifiers remain separate. The
-pinned Git handoff helper, MCP adapter and receipt dashboard still handle V1.
+pinned Git handoff helper remains V1. Local MCP and the receipt explorer also support V2.
 
 ## Local MCP V2 (explicit opt-in)
 
@@ -113,5 +113,15 @@ This local stdio process offers only `replay_intervals`, with the same three
 query arguments as V1 (subject, effective, recorded). It accepts no request
 paths or write operations. Without the version flag V1 and tool `replay`
 remain unchanged. A fixture/version mismatch is rejected before handshake.
-This is a local integration, not a hosted plugin. The dashboard and pinned
-Git handoff helper still accept V1 receipts only.
+This is a local integration, not a hosted plugin. The pinned Git handoff helper still accepts V1 receipts only.
+
+## Offline receipt explorer
+
+Open `dashboard/index.html` locally and choose
+`examples/intervals.receipt.json` or `examples/synthetic.receipt.json`.
+Both schemas display the two time cutoffs, witness, evidence and Flight
+Recorder stages. V2 additionally shows each excluded assertion and its
+retraction event; V1 stays unchanged as a contract. The page has no network
+access, does not follow files automatically, and labels integrity as
+**unverified**. Use the independent CLI verification above for integrity checks
+against an expected head; a receipt alone does not establish authority.

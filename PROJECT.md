@@ -63,3 +63,10 @@ Local MCP enables V2 only through an operator flag. The V2 tool yields
 byte-identical frozen receipts and rejects mismatched fixtures prior to
 handshake. No network or registration changes. Next consider V2 evidence
 inspection in the local dashboard without replacing its working V1 view.
+
+## Offline V2 evidence view
+
+The existing local receipt explorer now renders both schemas, with labeled
+time cutoffs and separate V2 retraction pairs. Five Node DOM-harness tests use
+the actual synthetic receipts and check the invalid/race paths. No browser
+or live deployment was used. The pinned Git handoff verifier still uses V1.

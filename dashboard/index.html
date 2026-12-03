@@ -4,14 +4,26 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>CompText Δ · Research Command Center</title>
 <style>
-:root{color-scheme:dark;font:16px system-ui;background:#0b1220;color:#e3ecff}body{max-width:70rem;margin:auto;padding:2rem}h1{font-size:clamp(1.7rem,5vw,3rem);margin:.3rem 0}small,h2{color:#7ee9cc}header,section,details{padding:1rem;background:#111d31;border:1px solid #293e59;border-radius:.65rem;margin:1rem 0}p,label{line-height:1.55}input{display:block;margin:.7rem 0}pre,code{overflow-wrap:anywhere;white-space:pre-wrap}pre{padding:.8rem;background:#0b1220;border-radius:.35rem}summary{cursor:pointer}dl{display:grid;grid-template-columns:max-content 1fr;gap:.45rem 1rem}dd{margin:0;min-width:0}output{color:#ffdaa4}[hidden]{display:none}
+:root{color-scheme:dark;font:16px "Segoe UI",Inter,system-ui,sans-serif;background:#05091a;color:#f4f7ff;--surface:#101b36;--muted:#a8b5d3;--cyan:#39e5ff;--violet:#ad79ff;--gold:#ffcf82}
+*{box-sizing:border-box}body{max-width:70rem;margin:auto;padding:clamp(.75rem,4vw,2rem)}
+h1{font-size:clamp(1.7rem,5vw,3rem);margin:.3rem 0}h2{font-size:1.2rem;color:var(--cyan);margin:.35rem 0 .85rem}
+small{color:var(--violet);font-weight:700;letter-spacing:.11em}
+header,section,details{padding:1rem;background:var(--surface);border:1px solid #293e59;border-radius:.65rem;margin:1rem 0}
+header{border-top:3px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(90deg,var(--violet),var(--gold),var(--cyan)) border-box}
+p,label{line-height:1.55}.muted{color:var(--muted)}input{display:block;margin:.7rem 0;max-width:100%}
+pre,code{font-family:"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+pre{padding:.8rem;background:#05091a;border-radius:.35rem}summary{cursor:pointer}dl{display:grid;grid-template-columns:minmax(5.5rem,auto) minmax(0,1fr);gap:.45rem 1rem}
+dd{margin:0;min-width:0}output{color:var(--gold);overflow-wrap:anywhere}
+.badge{display:inline-block;padding:.15rem .65rem;border:1px solid #46618b;border-radius:999px;color:var(--cyan);font-size:.82rem}
+.pairs{list-style:none;padding:0;display:grid;gap:.45rem}.pairs li{padding:.55rem .8rem;border-left:3px solid var(--gold);background:#05091a;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}[hidden]{display:none}
 </style></head>
-<body><main><header><small>OFFLINE · RECEIPT EXPLORER</small><h1>CompText Δ</h1>
-<p>Lokales Research Command Center: Zustand, Belege und aufgezeichnete Verarbeitungsschritte.</p>
-<label for="receipt">Receipt als JSON öffnen (max. 2 MiB)</label>
+<body><main><header><small>OFFLINE · THE INFINITE CONTEXT</small><h1>CompText Δ</h1>
+<p>Research Command Center: rekonstruierter Zustand, Belege und aufgezeichnete Verarbeitungsschritte.</p>
+<label for="receipt">Receipt als JSON öffnen · V1 oder V2 · maximal 2 MiB</label>
 <input id="receipt" type="file" accept=".json,application/json">
 <output id="status" role="status">Keine Datei geladen.</output>
-<p>Die Ansicht zeigt gespeicherte Daten, keinen Live-Lauf. Sie prüft keine Hashes oder Beweisketten. Nutze dafür die CompText-Δ-CLI.</p>
+<p class="muted">Diese lokale Ansicht zeigt gespeicherte Daten, keinen Live-Lauf. Sie prüft keine Hashes. Für die Integritätsprüfung nutze den passenden CLI-Verifier mit einem unabhängigen Referenzhash.</p>
 </header><div id="view" hidden></div></main>
 <script>
 'use strict';
@@ -28,6 +40,67 @@ const json=value=>JSON.stringify(value,null,2);
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
 const field=(parent,key,value)=>{add(parent,'dt',key);add(add(parent,'dd'),'code',value)};
+const versions=new Map([['comptext.delta.receipt.v1','V1'],['comptext.delta.receipt.v2','V2']]);
+const isId=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}(?![\s\S])/.test(x);
+function check(r){
+  const version=object(r)&&versions.get(r.schema);
+  const a=version&&r.result;
+  if(!version||!object(a)||!Array.isArray(r.trace)||typeof r.head!=='string'||
+    !['subject','state','witness'].every(key=>own(a,key))||
+    !Array.isArray(a.evidence_ids)||!a.evidence_ids.every(x=>typeof x==='string')||
+    !r.trace.every(x=>object(x)&&typeof x.stage==='string'&&typeof x.hash==='string'&&
+      (typeof x.prev==='string'||x.prev===null)&&own(x,'data')))
+    throw new Error('Nicht unterstütztes Receipt-Format.');
+  if(version==='V2'&&(!isId(a.subject)||!Number.isInteger(a.effective)||!Number.isInteger(a.recorded)||
+    !Array.isArray(a.retractions)||a.retractions.length>5000||
+    !a.retractions.every(x=>object(x)&&Object.keys(x).length===2&&isId(x.target)&&isId(x.by))||
+    !['intervals.validated','intervals.filtered','intervals.resolved'].every((name,i)=>r.trace[i]?.stage===name)||
+    r.trace.length!==3))
+    throw new Error('V2-Widerrufsspur oder Zeitachsen fehlen oder sind ungültig.');
+  return version;
+}
+function render(r,version){
+  const a=r.result;
+  const s=add(view,'section');
+  add(s,'span',version).className='badge';
+  add(s,'h2','Rekonstruierter Zustand');
+  const meta=add(s,'dl');
+  field(meta,'Subjekt',json(a.subject));
+  if(own(a,'effective'))field(meta,'Gültig am',json(a.effective));
+  if(own(a,'recorded'))field(meta,'Wissensstand',json(a.recorded));
+  field(meta,'Head',r.head);
+  add(s,'pre',json(a.state));
+  add(s,'h2','Witness');
+  add(s,'pre',json(a.witness));
+  add(s,'h2','Beleg-IDs');
+  const ids=add(s,'ul');
+  if(!a.evidence_ids.length)add(ids,'li','Keine Beleg-IDs enthalten.');
+  else for(const id of a.evidence_ids)add(ids,'li',id);
+  if(version==='V2'){
+    add(s,'h2','Wirksame Widerrufe');
+    add(s,'p','Diese Ereignisse wurden bei der Berechnung ausgeklammert. Die Einträge bleiben in der Historie.').className='muted';
+    if(!a.retractions.length)add(s,'p','Keine wirksamen Widerrufe für diese Abfrage.');
+    else{
+      const list=add(s,'ol');list.className='pairs';
+      for(const row of a.retractions){
+        const li=add(list,'li');
+        add(li,'code',row.target);
+        add(li,'span',' widerrufen durch ');
+        add(li,'code',row.by);
+      }
+    }
+  }
+  const t=add(view,'section');
+  add(t,'h2','Flight Recorder · '+r.trace.length+' Schritte');
+  r.trace.forEach((entry,i)=>{
+    const d=add(t,'details');
+    add(d,'summary',(i+1)+'. '+entry.stage);
+    const m=add(d,'dl');
+    field(m,'Vorgänger',entry.prev??'Keiner');
+    field(m,'Hash',entry.hash);
+    add(d,'pre',json(entry.data));
+  });
+}
 let pick=0;
 file.addEventListener('change',async()=>{
   const seq=++pick;
@@ -38,39 +111,13 @@ file.addEventListener('change',async()=>{
   statusLine.textContent='Lese Datei …';
   try{
     if(f.size>2097152)throw new Error('Datei ist größer als 2 MiB.');
-    const r=JSON.parse(await f.text());
+    const contents=await f.text();
     if(seq!==pick)return;
-    if(!object(r)||r.schema!=='comptext.delta.receipt.v1'||!object(r.result)||
-      !Array.isArray(r.trace)||typeof r.head!=='string'||
-      !['subject','state','witness'].every(key=>own(r.result,key))||
-      !Array.isArray(r.result.evidence_ids)||!r.result.evidence_ids.every(x=>typeof x==='string')||
-      !r.trace.every(x=>object(x)&&typeof x.stage==='string'&&typeof x.hash==='string'&&
-        (typeof x.prev==='string'||x.prev===null)&&own(x,'data')))
-      throw new Error('Nicht unterstütztes Receipt-Format.');
-    const s=add(view,'section');
-    add(s,'h2','Rekonstruierter Zustand');
-    const meta=add(s,'dl');
-    field(meta,'Subjekt',json(r.result.subject));
-    field(meta,'Head',r.head);
-    add(s,'pre',json(r.result.state));
-    add(s,'h2','Witness');
-    add(s,'pre',json(r.result.witness));
-    add(s,'h2','Beleg-IDs');
-    const ids=add(s,'ul');
-    if(!r.result.evidence_ids.length)add(ids,'li','Keine Beleg-IDs enthalten.');
-    else for(const id of r.result.evidence_ids)add(ids,'li',id);
-    const t=add(view,'section');
-    add(t,'h2','Flight Recorder · '+r.trace.length+' Schritte');
-    r.trace.forEach((entry,i)=>{
-      const d=add(t,'details');
-      add(d,'summary',(i+1)+'. '+entry.stage);
-      const m=add(d,'dl');
-      field(m,'Vorgänger',entry.prev??'Keiner');
-      field(m,'Hash',entry.hash);
-      add(d,'pre',json(entry.data));
-    });
+    const r=JSON.parse(contents);
+    const version=check(r);
+    render(r,version);
     view.hidden=false;
-    statusLine.textContent='Geladen: '+f.name+' · Struktur erkannt, Integrität ungeprüft.';
+    statusLine.textContent='Geladen: '+f.name+' · '+version+' erkannt, Integrität ungeprüft.';
   }catch(e){if(seq===pick)statusLine.textContent='Nicht geladen: '+e.message}
 });
 </script></body></html>
