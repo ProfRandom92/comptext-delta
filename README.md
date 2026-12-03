@@ -36,3 +36,23 @@ node tools/verify-receipt.mjs examples/synthetic.receipt.json examples/synthetic
 
 The example is synthetic; it reconstructs `ABSENT` with witness `e2`. For real receipts obtain the expected head via a trusted independent source. This verifier always needs the original source and accepts canonical v1 receipt bytes with an optional LF, not arbitrary JSON rewrites. A matching head does not establish authorship.
 Run `node --test tests/receipt-parity.test.mjs` to compare independently recomputed receipts with Python; that test suite requires both runtimes.
+
+## Enforce handoff prerequisites
+
+Run from a trusted checkout, using the full revision and independent expected head
+supplied for that specific handoff (do not substitute the current HEAD or a value from the receipt):
+
+```sh
+node tools/verify-handoff.mjs --revision PINNED_GIT_SHA --head TRUSTED_RECEIPT_SHA --receipt examples/synthetic.receipt.json --source examples/synthetic.json
+```
+
+The check uses Git and Node only. A missing head stops before Git or artifact
+access; a revision mismatch stops before reading blobs or invoking the verifier.
+It reads the evidence bytes from the pinned local commit, not mutable paths in
+the working tree. Failure exits 2, emits a short reason on stderr and produces
+no success output. The operator must independently establish the authority of
+the supplied head; correct length or a matching hash does not establish who
+approved it. Does not check remote freshness or authorize actions.
+
+`node --test tests/handoff-gate.test.mjs tests/receipt-parity.test.mjs`
+runs the boundary and parity tests. The parity suite requires Python.

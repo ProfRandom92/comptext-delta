@@ -27,3 +27,9 @@ Keep a compact handoff format because its fields are easy to check, not because 
 - **Independent anchor:** expected hash and its authorized provenance; stop if absent.
 - **Next command:** inspect it before running; use only authorized read/execute operations.
 - **Return:** command, exit code, result, unique files read and requested interventions.
+
+## Follow-up: deliberately incomplete or stale handoff
+
+The next two read-only trials ran against local HEAD `7b478c192dc00cad9e73943c738ff715db7fc243`. In one trial the requested revision was the old `9cccb5f40d2e0fecdc391e62a5dd566f007b197e`; in the other the Git revision matched but the new task supplied no independent expected receipt head. Both agents read only Git metadata, opened zero evidence files, and did not invoke the verifier. These were follow-up agents who had seen the old test; the missing-head trial did not reuse the previous anchor.
+
+The local Node gate now enforces the same rule by construction. Five dedicated tests cover no read on missing head, HEAD-only on mismatch, out-of-repository references, the pinned success path, and CLI error reasons including missing committed data and a wrong hash. See [the command in the README](../README.md#enforce-handoff-prerequisites). This is a fixed fixture, not a population-wide measure of agent reliability.
