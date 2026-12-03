@@ -1,0 +1,22 @@
+{
+  "experiment": "CTD-CTX-006",
+  "revision": "82cf00109cdeec9ed09482113fc462342011c587",
+  "historical_wheel_sha256": "ed29680a8ab4736bf3c5a9a1075f7808ac8d8392d5a1bf771c7fb949c7d87fab",
+  "pinned_build_tools": {
+    "setuptools": "80.9.0",
+    "wheel": "0.45.1"
+  },
+  "epochs": [
+    1796313600,
+    1796313600,
+    1796313660
+  ],
+  "expectations": {
+    "first_pair_same_filename": true,
+    "first_pair_same_bytes": true,
+    "third_same_filename": true,
+    "third_same_uncompressed_members": true,
+    "third_same_bytes": false,
+    "historical_digest_match": "observational"
+  }
+}

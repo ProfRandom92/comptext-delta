@@ -163,3 +163,6 @@ copy coherence. A strict composite-key comparison matched 10/10 lab cases.
 
 [CTD-CTX-005](docs/artifact-byte-experiment.md): 9/9 outcomes with pinned
 fixture bytes; matching labels alone falsely accept seven negative cases.
+
+[CTD-CTX-006](docs/wheel-byte-repro-experiment.md): two pinned local Wheel
+builds matched exactly; a changed build timestamp preserved members, not bytes.
