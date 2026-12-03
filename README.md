@@ -19,3 +19,9 @@ The input has exactly schema (comptext.delta.events.v1) and events (array). Each
 Replay selects same subject and effective ≤ cutoff and recorded ≤ cutoff, then orders by effective and recorded. Last eligible event is the witness. WITHDRAWN is an explicit new state, not deletion or retraction of historical records. Canonicalization belongs to this constrained schema only, not a general standard. Receipt stages: validated, selected, resolved. Input-order invariance refers to semantically identical validated event sets.
 
 No private historical data, licensed source copies, model weights, secrets, or published releases. See PROJECT.md and PROVENANCE.md.
+
+## Agent workflows
+
+- Local read-only MCP replay: `python -B -m comptext_delta.mcp_stdio --fixture examples/synthetic.json`. The process operator chooses the fixture; callers supply only the subject and two time cutoffs. This is a local stdio server, not a hosted plugin.
+- [Verify a receipt](skills/verify-delta-receipt/SKILL.md) and [resume a verified work item](skills/resume-delta-work/SKILL.md).
+- [Offline Event Inbox](docs/event-inbox.md), [native capability evidence](docs/native-capabilities.md), [Codex Cloud smoke-test handoff](docs/codex-cloud-smoke.md).

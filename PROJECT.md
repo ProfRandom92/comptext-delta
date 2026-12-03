@@ -16,3 +16,10 @@ Anchor: verified CompText Research checkpoint 024, SHA-256 5b238f6bf3f85e886924b
 
 ## Status
 Compy integrates; independent audit checked prior evidence/license and validation designed the acceptance vectors. Dashboard implementation is local/offline. Codex Cloud environment not established by this inception repo; do not start an unverified paid or external instance.
+
+## Native capability expansion
+
+- Scope: local read-only, fixture-bound MCP replay; offline reference-only Event Inbox; two source workflow skills. See [capability evidence](docs/native-capabilities.md).
+- Verified paths: exact CLI/MCP result match, strict input failures, atomic fan-out, persisted subscriptions and a concurrent retry run. Tests are synthetic, local and dependency-free.
+- Open: named Codex Cloud environment and clean cloud smoke test, real client registration and interoperability, external MCP Events standard transport. No unrelated original research artifacts were migrated.
+- Next: a non-CPython canonical receipt verifier over checked-in vectors, then an independent handoff from a clean checkout. For an event pilot, choose only one producer after authenticated transport and source re-verification are available.
