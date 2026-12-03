@@ -178,3 +178,8 @@ the expected scoped subset. For the shipped museum fixture, use
 `c01202d6f74c3a50771f3fec1815a39f8bf799fc40aa08ef4df14b64e89556ca` with `examples/museum.json`.
 The resulting receipt still identifies the **projection**, not the full source.
 This is source comparison, not authorship or authority verification.
+
+For automated consumers, add `--require-origin` to the receiver command:
+without both the original and an independent hash, it exits nonzero without a
+receipt. Diagnostic mode remains available for explicitly unverified inspection.
+See [the scoped agent handoff pilot](docs/scoped-agent-handoff-pilot.md).

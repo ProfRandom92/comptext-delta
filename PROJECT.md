@@ -105,3 +105,12 @@ Next: exercise producer→receiver as a staged agent handoff in at least two
 trusted-source cases and two intentionally incomplete cases; record where
 verification is possible, and abstain rather than using unverified evidence as
 authority. Do not auto-publish or make the dashboard a decision authority.
+
+## Scoped producer-to-consumer pilot
+
+Two fresh recipient sessions confirmed two verified, one unverified and one
+stale/blocked synthetic handoff. Receipt equality is not origin equality.
+Use strict `--require-origin` for decision automation; leave diagnostic mode
+explicitly unverified. Next: test a multi-subject handoff where scoped packets
+overlap and compare a deduplicated batch with single-packet results before
+considering any transport integration.

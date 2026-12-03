@@ -58,8 +58,11 @@ def main():
     parser.add_argument("--recorded", required=True, type=int)
     parser.add_argument("--origin-source")
     parser.add_argument("--origin-head")
+    parser.add_argument("--require-origin", action="store_true")
     args = parser.parse_args()
     try:
+        if args.require_origin and (args.origin_source is None or args.origin_head is None):
+            fail("origin verification is required; supply source and independent hash")
         if (args.origin_source is None) != (args.origin_head is None):
             fail("original source and independent hash are required together")
         if args.origin_head is not None and not valid_sha(args.origin_head):

@@ -80,3 +80,23 @@ class ReceiverTest(unittest.TestCase):
             self.assertEqual(rejected.returncode,2)
             self.assertEqual(rejected.stdout,b"")
             self.assertIn(b"newer",rejected.stderr)
+
+    def test_require_origin_fails_closed_for_automation(self):
+        with tempfile.TemporaryDirectory() as work:
+            packet = Path(work)/"packet.json"
+            packet.write_bytes(canonical(self.packet))
+            head = replay(self.source,SUBJECT,13,7)["trace"][0]["data"]["source_sha256"]
+            args = [sys.executable,"-B","-m","comptext_delta.receive",str(packet),
+                    "--subject",SUBJECT,"--effective","13","--recorded","7","--require-origin"]
+            no_origin = subprocess.run(args,capture_output=True,timeout=10)
+            self.assertEqual(no_origin.returncode,2)
+            self.assertEqual(no_origin.stdout,b"")
+            self.assertIn(b"origin verification is required",no_origin.stderr)
+            missing = subprocess.run(args + ["--origin-source",str(Path(work)/"missing.json"),
+                                              "--origin-head",head],capture_output=True,timeout=10)
+            self.assertEqual(missing.returncode,2)
+            self.assertEqual(missing.stdout,b"")
+            verified = subprocess.run(args + ["--origin-source",str(SOURCE),
+                                               "--origin-head",head],capture_output=True,timeout=10)
+            self.assertEqual(verified.returncode,0,verified.stderr)
+            self.assertTrue(json.loads(verified.stdout)["origin_verified"])
