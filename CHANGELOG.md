@@ -4,6 +4,7 @@
 
 This is a private development log, not a tagged release or a CI attestation.
 
+- The offline explorer now shows both endpoints and the ordered event list in a scoped window export. It does not certify the export or its claims.
 - Added strict `--recorded-window BEFORE AFTER` to show ordered changes between two cutoffs in the same verified handoff, even when both endpoint winners match.
 - Added `comptext-delta-decide`, an automation command that requires independent source verification and emits no receipt on rejection. Diagnostic receiving is unchanged.
 
