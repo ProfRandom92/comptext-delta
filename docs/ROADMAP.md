@@ -5,7 +5,7 @@ The private repository consolidates proven, model-independent state replay. Pres
 | Area | Source | Current boundary |
 | --- | --- | --- |
 | State Contracts / Contract Doctor | `comptext_delta/contracts.py`, `comptext_delta/replay.py`, tests | Strict V1 point events; deterministic state and evidence; no arbitrary legacy migration. |
-| Worldlines / Episode JSON | `comptext_delta/intervals.py`, `comptext_delta/continuity.py` | V2 interval assertions, recorded retractions and one-snapshot continuity; no automatic V1 migration or partial retraction. |
+| Worldlines / Episode JSON | `comptext_delta/intervals.py`, `comptext_delta/continuity.py` | V2 interval assertions, recorded retractions, one-snapshot continuity and an offline two-source comparison with explicit pins; no automatic V1 migration or partial retraction. |
 | Relay / scoped handoff | `comptext_delta/handoff.py`, `comptext_delta/receive.py`, `tools/verify-handoff.mjs` | Local V2 projection and receiver; Git-pinned handoff check is V1 only. A scope check alone does not establish completeness. |
 | Runtime | `comptext_delta/mcp_stdio.py`, `comptext_delta/event_inbox.py` | Fixture-bound stdio MCP; local SQLite inbox prototype, no hosted service, automatic authority, or live producer. |
 | Evidence / Research Command Center | `tools/`, `dashboard/index.html`, `experiments/` | Python/Node recomputation paths; local receipt explorer reads artifacts but is not a verifier. No live telemetry implied. |

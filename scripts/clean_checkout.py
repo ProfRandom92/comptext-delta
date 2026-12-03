@@ -96,6 +96,25 @@ def main():
         if (blocked_window.returncode != 2 or blocked_window.stdout
                 or b"newer than packet horizon" not in blocked_window.stderr):
             raise RuntimeError("installed strict window accepted stale packet")
+        previous = base/"museum.before.json"
+        old = json.loads(sample.read_bytes())
+        old["events"] = [row for row in old["events"] if row["kind"] != "retract"]
+        previous.write_text(json.dumps(old), encoding="utf-8")
+        old_pin = "1cd0416ad46c322e5f38d40a279c9bed22f23916c9058deaf0b1428ca0526093"
+        compare_sources = [binary/("comptext-delta-compare"+suffix), previous, sample,
+                           "--subject", "museum:meteorite", "--effective", "13",
+                           "--before", "4", "--after", "7", "--old-sha256", old_pin,
+                           "--new-sha256", ORIGIN]
+        snapshots = json.loads(run(compare_sources,base,True).stdout)
+        if (snapshots["sources_changed"] is not True
+                or snapshots["prior_history"] != {"added": [], "removed": [], "modified": []}
+                or snapshots["before"]["witness"] != "gallery-service"
+                or snapshots["after"]["witness"] != "standard-hours"
+                or [event["id"] for event in snapshots["window_events"]] != ["cancel-service"]):
+            raise RuntimeError("installed two-source comparison misclassified a later retraction")
+        wrong = run([*compare_sources[:-1], old_pin],base,True,check=False)
+        if wrong.returncode != 2 or wrong.stdout or b"new source SHA-256 mismatch" not in wrong.stderr:
+            raise RuntimeError("installed two-source comparison accepted a wrong new pin")
         rejected = run(decide,base,True,check=False)
         if rejected.returncode != 2 or rejected.stdout or b"status: rejected" not in rejected.stderr:
             raise RuntimeError("installed strict command accepted missing origin")
@@ -106,6 +125,7 @@ def main():
                           "installed_decision_missing_origin_rejected":True,
                           "installed_atomic_series_verified":True,
                           "installed_window_verified":True,
+                          "installed_snapshot_comparison_verified":True,
                           "runtime_dependencies":"none"}))
 
 
