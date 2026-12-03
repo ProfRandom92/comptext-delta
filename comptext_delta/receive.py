@@ -59,6 +59,8 @@ def main():
     parser.add_argument("--origin-source")
     parser.add_argument("--origin-head")
     parser.add_argument("--require-origin", action="store_true")
+    parser.add_argument("--show-status", action="store_true",
+                        help="report the verification status to stderr; JSON stdout is unchanged")
     args = parser.parse_args()
     try:
         if args.require_origin and (args.origin_source is None or args.origin_head is None):
@@ -73,8 +75,13 @@ def main():
         result = receive(packet, args.subject, args.effective, args.recorded,
                          origin=origin, expected_origin=args.origin_head)
         sys.stdout.buffer.write(canonical(result) + b"\n")
+        if args.show_status:
+            status = "origin_verified" if result["origin_verified"] else "projection_only"
+            print(f"comptext-delta status: {status}", file=sys.stderr)
         return 0
     except (OSError, ValueError, TypeError, RecursionError) as error:
+        if args.show_status:
+            print("comptext-delta status: rejected", file=sys.stderr)
         print(f"comptext-delta receive: {error}", file=sys.stderr)
         return 2
 

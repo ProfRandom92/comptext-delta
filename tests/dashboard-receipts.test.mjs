@@ -86,3 +86,31 @@ test('a late read never replaces a newer pick, and V1 evidence is literal text',
   assert.ok(elements.view.visibleText.includes(marker));
   assert.doesNotMatch(elements.view.visibleText,/Wirksame Widerrufe/);
 });
+
+test('receiver exports distinguish claimed source verification from a scoped projection',async()=>{
+  const {elements,pick}=harness();
+  const response={schema:'comptext.delta.scoped-result.v1',receipt_scope:'scoped_projection',
+    origin_verified:false,receipt:JSON.parse(v2)};
+  await pick(fixture(JSON.stringify(response)));
+  assert.equal(elements.view.hidden,false);
+  assert.match(elements.status.textContent,/Nur Paket-Replay/);
+  assert.match(elements.status.textContent,/Integrit\u00e4t ungepr\u00fcft/);
+  response.origin_verified=true;
+  await pick(fixture(JSON.stringify(response)));
+  assert.match(elements.status.textContent,/Quellenpr\u00fcfung laut Export/);
+  assert.match(elements.status.textContent,/nicht unabh\u00e4ngig verifiziert/);
+  assert.match(elements.view.visibleText,/Wirksame Widerrufe/);
+});
+
+test('invalid receiver exports show rejection and clear previously rendered data',async()=>{
+  const {elements,pick}=harness();
+  await pick(fixture(v2));
+  for (const [origin,receipt] of [['true',JSON.parse(v2)],[true,JSON.parse(v1)]]) {
+    const bad={schema:'comptext.delta.scoped-result.v1',receipt_scope:'scoped_projection',
+      origin_verified:origin,receipt};
+    await pick(fixture(JSON.stringify(bad)));
+    assert.match(elements.status.textContent,/Abgelehnt/);
+    assert.equal(elements.view.hidden,true);
+    assert.equal(elements.view.children.length,0);
+  }
+});

@@ -123,3 +123,13 @@ and why hosted CI remains pending. Pick up approved work from the
 [roadmap](docs/ROADMAP.md) and [private issues](https://github.com/ProfRandom92/comptext-delta/issues).
 The [scoped handoff pilot](docs/scoped-agent-handoff-pilot.md) remains the
 starting point for the independent batching experiment, not a transport rollout.
+
+## Receiver verification status
+
+The optional --show-status reports projection_only, origin_verified, or
+rejected on stderr without changing stdout or exit status. An unverified
+projection is not a completeness or authorization claim. For source
+verification, use --require-origin, the full source and its independently
+obtained hash. The offline dashboard can open receipts and receiver exports.
+An imported verification claim is labeled as reported, not independently
+verified by the dashboard. Rejected files clear the previous result.

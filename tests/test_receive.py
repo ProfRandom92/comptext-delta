@@ -100,3 +100,26 @@ class ReceiverTest(unittest.TestCase):
                                                "--origin-head",head],capture_output=True,timeout=10)
             self.assertEqual(verified.returncode,0,verified.stderr)
             self.assertTrue(json.loads(verified.stdout)["origin_verified"])
+
+    def test_opt_in_status_keeps_success_stdout_and_failure_contract(self):
+        with tempfile.TemporaryDirectory() as work:
+            packet = Path(work) / "packet.json"
+            packet.write_bytes(canonical(self.packet))
+            head = replay(self.source, SUBJECT, 13, 7)["trace"][0]["data"]["source_sha256"]
+            args = [sys.executable, "-B", "-m", "comptext_delta.receive", str(packet),
+                    "--subject", SUBJECT, "--effective", "13", "--recorded", "7"]
+            origin = ["--origin-source", str(SOURCE), "--origin-head", head]
+            for flags, status in (([], b"projection_only"), (origin, b"origin_verified")):
+                plain = subprocess.run(args + flags, capture_output=True, timeout=10)
+                shown = subprocess.run(args + flags + ["--show-status"], capture_output=True, timeout=10)
+                self.assertEqual(plain.returncode, 0)
+                self.assertEqual(plain.stderr, b"")
+                self.assertEqual(shown.returncode, 0, shown.stderr)
+                self.assertEqual(shown.stdout, plain.stdout)
+                self.assertIn(b"status: " + status, shown.stderr)
+            denied = subprocess.run(args + ["--require-origin", "--show-status"],
+                                    capture_output=True, timeout=10)
+            self.assertEqual(denied.returncode, 2)
+            self.assertEqual(denied.stdout, b"")
+            self.assertIn(b"status: rejected", denied.stderr)
+            self.assertIn(b"origin verification is required", denied.stderr)

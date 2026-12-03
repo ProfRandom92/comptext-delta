@@ -20,10 +20,10 @@ dd{margin:0;min-width:0}output{color:var(--gold);overflow-wrap:anywhere}
 </style></head>
 <body><main><header><small>OFFLINE · THE INFINITE CONTEXT</small><h1>CompText Δ</h1>
 <p>Research Command Center: rekonstruierter Zustand, Belege und aufgezeichnete Verarbeitungsschritte.</p>
-<label for="receipt">Receipt als JSON öffnen · V1 oder V2 · maximal 2 MiB</label>
+<label for="receipt">Receipt (V1/V2) oder Receiver-Export als JSON öffnen · maximal 2 MiB</label>
 <input id="receipt" type="file" accept=".json,application/json">
 <output id="status" role="status">Keine Datei geladen.</output>
-<p class="muted">Diese lokale Ansicht zeigt gespeicherte Daten, keinen Live-Lauf. Sie prüft keine Hashes. Für die Integritätsprüfung nutze den passenden CLI-Verifier mit einem unabhängigen Referenzhash.</p>
+<p class="muted">Diese lokale Ansicht zeigt gespeicherte Daten, keinen Live-Lauf. Sie prüft weder Hashes noch Aussagen in importierten Exporten. Für die Integritätsprüfung nutze den passenden CLI-Verifier mit einem unabhängigen Referenzhash.</p>
 </header><div id="view" hidden></div></main>
 <script>
 'use strict';
@@ -58,6 +58,19 @@ function check(r){
     r.trace.length!==3))
     throw new Error('V2-Widerrufsspur oder Zeitachsen fehlen oder sind ungültig.');
   return version;
+}
+function inspect(value){
+  if(object(value)&&value.schema==='comptext.delta.scoped-result.v1'){
+    if(value.receipt_scope!=='scoped_projection'||typeof value.origin_verified!=='boolean'||
+      !object(value.receipt)||value.receipt.schema!=='comptext.delta.receipt.v2')
+      throw new Error('Ung\u00fcltiger Receiver-Export.');
+    const r=value.receipt;
+    const message=value.origin_verified
+      ? 'Quellenpr\u00fcfung laut Export; hier nicht unabh\u00e4ngig verifiziert.'
+      : 'Nur Paket-Replay; Originalquelle nicht best\u00e4tigt. Integrit\u00e4t ungepr\u00fcft.';
+    return {r,version:check(r),message};
+  }
+  return {r:value,version:check(value),message:''};
 }
 function render(r,version){
   const a=r.result;
@@ -113,11 +126,11 @@ file.addEventListener('change',async()=>{
     if(f.size>2097152)throw new Error('Datei ist größer als 2 MiB.');
     const contents=await f.text();
     if(seq!==pick)return;
-    const r=JSON.parse(contents);
-    const version=check(r);
+    const {r,version,message}=inspect(JSON.parse(contents));
     render(r,version);
     view.hidden=false;
-    statusLine.textContent='Geladen: '+f.name+' · '+version+' erkannt, Integrität ungeprüft.';
-  }catch(e){if(seq===pick)statusLine.textContent='Nicht geladen: '+e.message}
+    statusLine.textContent='Geladen: '+f.name+' \u00b7 '+version+
+      (message?' \u00b7 '+message:' erkannt, Integrit\u00e4t ungepr\u00fcft.');
+  }catch(e){if(seq===pick)statusLine.textContent='Abgelehnt. Nicht geladen: '+e.message}
 });
 </script></body></html>
