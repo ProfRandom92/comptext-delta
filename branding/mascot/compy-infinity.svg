@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 268" role="img"><title>Compy Infinity, Guardian of Knowledge</title><defs>
+<linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39E5FF"/><stop offset=".29" stop-color="#405774"/><stop offset=".67" stop-color="#19223A"/><stop offset="1" stop-color="#AD79FF"/></linearGradient>
+<linearGradient id="ring" x2="1" y2="1"><stop stop-color="#FFF1C9"/><stop offset=".42" stop-color="#FFCF82"/><stop offset="1" stop-color="#755131"/></linearGradient>
+<radialGradient id="glass" cx=".43" cy=".35" r=".75"><stop stop-color="#172748"/><stop offset=".68" stop-color="#060B1A"/><stop offset="1" stop-color="#02040E"/></radialGradient>
+<linearGradient id="orbit"><stop stop-color="#AD79FF"/><stop offset=".53" stop-color="#FFCF82"/><stop offset="1" stop-color="#39E5FF"/></linearGradient>
+</defs>
+<ellipse cx="160" cy="231" rx="125" ry="25" fill="none" stroke="url(#orbit)" stroke-width="2.6" opacity=".8"/>
+<circle cx="252" cy="218" r="4" fill="#39E5FF"/><circle cx="86" cy="249" r="4" fill="#AD79FF"/>
+<path d="M114 159c-13 9-27 21-41 22l-19-6-4 9 10 14c28 17 51 3 66-15m80-24c13 9 27 21 41 22l19-6 4 9-10 14c-28 17-51 3-66-15" fill="url(#shell)" stroke="#071023" stroke-width="6" stroke-linejoin="round"/>
+<path d="M54 174l-9-9m13 8 2-11m-10 20-10-4m224-4 9-9m-13 8-2-11m10 20 10-4" fill="none" stroke="#AD79FF" stroke-width="4" stroke-linecap="round"/>
+<path d="M121 167q40-23 79 0l11 39q-12 30-51 30t-51-30Z" fill="url(#shell)" stroke="#071023" stroke-width="7"/>
+<ellipse cx="129" cy="215" rx="36" ry="18" transform="rotate(18 129 215)" fill="#151F37" stroke="#FFCF82" stroke-width="4"/>
+<ellipse cx="191" cy="215" rx="36" ry="18" transform="rotate(-18 191 215)" fill="#151F37" stroke="#FFCF82" stroke-width="4"/>
+<path d="M160 177l13 22h-26Z" fill="#10223C" stroke="#39E5FF" stroke-width="3" stroke-linejoin="round"/>
+<rect x="76" y="87" width="26" height="57" rx="13" fill="#101B36" stroke="#AD79FF" stroke-width="4"/>
+<rect x="218" y="87" width="26" height="57" rx="13" fill="#101B36" stroke="#39E5FF" stroke-width="4"/>
+<path d="M92 101c0-36 29-56 68-56s68 20 68 56v23c0 31-23 49-68 49s-68-18-68-49Z" fill="url(#shell)" stroke="#15203D" stroke-width="5"/>
+<path d="M100 104c0-26 20-41 60-41s60 15 60 41v15c0 28-23 43-60 43s-60-15-60-43Z" fill="url(#glass)" stroke="url(#ring)" stroke-width="6"/>
+<path d="M160 113c-13-5-21-19-35-16-18 4-18 28 1 32 14 3 22-10 34-16 12-6 22-19 35-16 18 4 18 28-1 32-14 3-22-10-34-16Z" fill="none" stroke="#167CE5" stroke-width="9" opacity=".38"/>
+<path d="M160 113c-13-5-21-19-35-16-18 4-18 28 1 32 14 3 22-10 34-16 12-6 22-19 35-16 18 4 18 28-1 32-14 3-22-10-34-16Z" fill="none" stroke="#39E5FF" stroke-width="3.4"/>
+<path d="M126 140l-2 4m9-4-2 4m9-4-2 4m44-4-2 4m9-4-2 4m9-4-2 4" stroke="#AD79FF" stroke-width="3" stroke-linecap="round"/>
+<path d="M139 54q21-8 43 0" stroke="#39E5FF" stroke-width="4" stroke-linecap="round"/>
+<circle cx="160" cy="255" r="3" fill="#FFCF82"/></svg>

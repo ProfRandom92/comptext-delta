@@ -1,5 +1,13 @@
 # CompText Δ
 
+![CompText Delta and COMPY Infinity: a violet dragon and cyan phoenix surround a gold-centered infinity loop, with Compy beneath the Delta mark.](branding/banners/readme-hero.jpg)
+
+**COMPTEXT Δ — The Infinite Context**
+
+**COMPY ∞ — Guardian of Knowledge**
+
+[Brand guidelines](BRAND_GUIDELINES.md) · [Logos and mascot](BRAND_GUIDELINES.md#assets) · [Agent branding skill](skills/comptext-branding/SKILL.md)
+
 Model-independent, offline temporal replay with deterministic evidence selection. First use case: answer “what did we know about this item as of two cutoffs?” and hand a verifiable receipt to another agent.
 
 Requires Python 3.10+ and an ordinary local filesystem supporting hard links for receipt writing. No Python dependencies, model, credentials or network. From checkout:
