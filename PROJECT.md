@@ -142,3 +142,12 @@ does not imply identity, authorization, semantic equivalence, or completeness
 outside the declared source files. The seven trail vectors cover the second
 synthetic domain; the installed example uses two museum snapshots and checks
 old and new state witnesses. See the [usage example](README.md#compare-two-independently-pinned-source-snapshots).
+
+## Contract-compiled context
+
+First vertical slice beyond replay: a fixed task contract defines mandatory
+information and transitive prerequisites. The V2 kernel identifies eligible
+witnesses; the compiler assembles a small ordered brief with no action executor.
+The dependency chain and blocked/recovered states are tested through the actual
+CLI and the installed command. The museum fixture is synthetic; no model or
+general retrieval superiority is claimed.

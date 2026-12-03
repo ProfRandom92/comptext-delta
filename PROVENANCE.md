@@ -18,3 +18,12 @@ actions/setup-node repositories. No action implementation or historical
 research code was copied; using a workflow dependency is not relicensing.
 The private core and owner-supplied branding are not licensed for distribution
 by this packaging change.
+
+## Context compiler sources
+
+New implementation, no copied historical code. Design references:
+- [Codex typed compiler](https://github.com/ProfRandom92/comptext-codex/blob/287d5bd1ef57ed27eeaf2f03c754db5e3ed2cf50/experiments/vnext/core_compiler.py#L109-L173), blob 88750bb6a47d9fb105e7f53adc16926417be7c5c, MIT at that ref: fixed fields, catalog binding, ordered IR, no implicit executor. No catalog or dispatcher reused.
+- [Agents context IR](https://github.com/ProfRandom92/agents/blob/be613e31a1cdd725d91f48435875c819a3ee660f/scripts/build-context-ir.mjs). Field coverage and dependencies inform the contract; the historical caller-provided summary is not the new trust basis. License not confirmed; no code imported.
+- [Verified Experience eligibility](https://github.com/ProfRandom92/comptext-lab/blob/d9decc4b063a9356af63e9b2e995aa29ac9c9f08/experiments/verified_experience/src/verified_experience/context.py). Scope and expiry as hard eligibility, not proof of optimal retrieval. License not confirmed; no code imported.
+- [Historical protected spans](https://github.com/ProfRandom92/Comptext/blob/83249fed296276f9cd3fe22dcba2e7c64b317a76/hf_space/compression.py) (Apache-2.0 at that ref): fail back when protected content cannot be kept, not semantic entailment. Our fallback withholds payload; it does not transmit the original.
+- Interaction Lab local 003/004 and Wave Z.1.1 CP002 did not establish pair selection as a reliable default against full context and simple selectors. No heuristic filters mandatory notes. Historical CompText Revolution level-5 shortening is not imported: token estimates are not native counts and sampled output does not preserve JSON syntax.

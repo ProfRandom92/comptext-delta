@@ -1,0 +1,116 @@
+{
+  "journal": {
+    "events": [
+      {
+        "end": null,
+        "id": "opening-note",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "state": "PRESENT",
+        "subject": "museum:opening"
+      },
+      {
+        "end": null,
+        "id": "route-lift",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "state": "PRESENT",
+        "subject": "museum:step-free"
+      },
+      {
+        "end": null,
+        "id": "local-map",
+        "kind": "assert",
+        "recorded": 1,
+        "start": 0,
+        "state": "PRESENT",
+        "subject": "museum:offline-map"
+      },
+      {
+        "end": null,
+        "id": "lift-inspection",
+        "kind": "assert",
+        "recorded": 5,
+        "start": 0,
+        "state": "ABSENT",
+        "subject": "museum:step-free"
+      },
+      {
+        "id": "inspection-cleared",
+        "kind": "retract",
+        "recorded": 7,
+        "target": "lift-inspection"
+      },
+      {
+        "end": null,
+        "id": "leaflet-studio",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 0,
+        "state": "PRESENT",
+        "subject": "museum:studio"
+      },
+      {
+        "end": null,
+        "id": "leaflet-cafe",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 0,
+        "state": "PRESENT",
+        "subject": "museum:cafe"
+      },
+      {
+        "end": null,
+        "id": "leaflet-westwing",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 0,
+        "state": "PRESENT",
+        "subject": "museum:westwing"
+      },
+      {
+        "end": null,
+        "id": "leaflet-archive",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 0,
+        "state": "PRESENT",
+        "subject": "museum:archive"
+      },
+      {
+        "end": null,
+        "id": "leaflet-workshop",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 0,
+        "state": "PRESENT",
+        "subject": "museum:workshop"
+      },
+      {
+        "end": null,
+        "id": "leaflet-shop",
+        "kind": "assert",
+        "recorded": 2,
+        "start": 0,
+        "state": "PRESENT",
+        "subject": "museum:shop"
+      }
+    ],
+    "schema": "comptext.delta.events.v2"
+  },
+  "notes": {
+    "leaflet-archive": "Opening visitor brief for the archive. The archive handout is for staff cataloguing and does not apply to a visitor guide. This material describes a separate activity.",
+    "leaflet-cafe": "Opening visitor brief for the cafe. The cafe publishes its menu separately. Lunch is not included in the opening tour. This material describes a separate activity.",
+    "leaflet-shop": "Opening visitor brief for the shop. The museum shop stocks replica guides. It does not host the opening session. This material describes a separate activity.",
+    "leaflet-studio": "Opening visitor brief for the studio. The photography studio has a separate entrance. Its schedule is not part of this visit. This material describes a separate activity.",
+    "leaflet-westwing": "Opening visitor brief for the westwing. The west-wing booking is for a different exhibition, on a separate route. This material describes a separate activity.",
+    "leaflet-workshop": "Opening visitor brief for the workshop. The volunteer workshop uses a different printed map and meeting point. This material describes a separate activity.",
+    "lift-inspection": "The east lift is awaiting inspection; do not assume there is a step-free route.",
+    "local-map": "Use the printed map at the entrance. The session does not require network access.",
+    "opening-note": "Meet in the foyer at 10:00. Use the tactile replica, not the original.",
+    "route-lift": "Step-free access is via the east lift. The west stairway is not step-free."
+  },
+  "schema": "comptext.delta.context-source.v1"
+}
