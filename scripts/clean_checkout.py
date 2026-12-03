@@ -50,12 +50,12 @@ def main():
              "--wheel-dir",base/"dist","."],source)
         wheel,=list((base/"dist").glob("comptext_delta-*.whl"))
         target=base/"installed"
-        venv.EnvBuilder(with_pip=True).create(target)
+        venv.EnvBuilder(with_pip=False).create(target)
         binary=target/("Scripts" if os.name=="nt" else "bin")
         suffix=".exe" if os.name=="nt" else ""
         python=binary/("python"+suffix)
-        run([python,"-m","pip","install","--no-index","--no-deps",wheel],base)
-        run([python,"-m","pip","check"],base)
+        run([sys.executable,"-m","pip","--python",python,"install","--no-index","--no-deps",wheel],base)
+        run([sys.executable,"-m","pip","--python",python,"check"],base)
         sample=source/"examples/museum.json"
         handoff=run([binary/("comptext-delta-handoff"+suffix),sample,"--subject",
                      "museum:meteorite","--effective","13","--through","7"],base,True).stdout
