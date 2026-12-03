@@ -21,3 +21,13 @@ authority or unsupported release claim. Record backend process duration,
 command call count, errors and intervention. Agent token telemetry is not
 available on this comparison surface. This small, paired local task does
 not estimate broad productivity or support generalization.
+
+## Instrumentation correction, frozen before the second cohort
+
+All first attempts selected the correct options but yielded without stdout at
+the command tool's default 10-second return boundary. No check result was
+available to those agents. A separate observer run with a 30-second tool-return
+budget completed in 14.81 s. This is censoring, not a content failure. Retain
+the first cohort and do not retry it. For a fresh, balanced cohort only,
+set the same explicit 30-second tool-return budget for all three agents and
+otherwise keep inputs, commands, success criteria and one-call limit fixed.
