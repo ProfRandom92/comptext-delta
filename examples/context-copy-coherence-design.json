@@ -1,0 +1,176 @@
+{
+  "experiment": "CTD-CTX-004",
+  "input": "synthetic",
+  "effective": 4,
+  "correction_recorded": 5,
+  "expected_presence_ready": 10,
+  "cases": [
+    {
+      "id": "matching",
+      "manifest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "digest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "correction": null,
+      "recorded": 3,
+      "expected": "coherent"
+    },
+    {
+      "id": "different-copy",
+      "manifest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "digest": {
+        "scope": "copper",
+        "copy": "C18",
+        "revision": 1
+      },
+      "correction": null,
+      "recorded": 3,
+      "expected": "mismatch"
+    },
+    {
+      "id": "different-scope",
+      "manifest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "digest": {
+        "scope": "silver",
+        "copy": "C17",
+        "revision": 1
+      },
+      "correction": null,
+      "recorded": 3,
+      "expected": "mismatch"
+    },
+    {
+      "id": "different-revision",
+      "manifest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "digest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 2
+      },
+      "correction": null,
+      "recorded": 3,
+      "expected": "mismatch"
+    },
+    {
+      "id": "missing-revision",
+      "manifest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "digest": {
+        "scope": "copper",
+        "copy": "C17"
+      },
+      "correction": null,
+      "recorded": 3,
+      "expected": "invalid"
+    },
+    {
+      "id": "empty-copy",
+      "manifest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "digest": {
+        "scope": "copper",
+        "copy": "",
+        "revision": 1
+      },
+      "correction": null,
+      "recorded": 3,
+      "expected": "invalid"
+    },
+    {
+      "id": "bool-revision",
+      "manifest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "digest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": true
+      },
+      "correction": null,
+      "recorded": 3,
+      "expected": "invalid"
+    },
+    {
+      "id": "correction-not-known",
+      "manifest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "digest": {
+        "scope": "copper",
+        "copy": "C18",
+        "revision": 1
+      },
+      "correction": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "recorded": 3,
+      "expected": "mismatch"
+    },
+    {
+      "id": "correction-known",
+      "manifest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "digest": {
+        "scope": "copper",
+        "copy": "C18",
+        "revision": 1
+      },
+      "correction": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 1
+      },
+      "recorded": 5,
+      "expected": "coherent"
+    },
+    {
+      "id": "matching-r2",
+      "manifest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 2
+      },
+      "digest": {
+        "scope": "copper",
+        "copy": "C17",
+        "revision": 2
+      },
+      "correction": null,
+      "recorded": 5,
+      "expected": "coherent"
+    }
+  ]
+}
