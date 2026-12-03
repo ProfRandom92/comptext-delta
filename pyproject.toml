@@ -16,6 +16,7 @@ comptext-delta-intervals = "comptext_delta.intervals:main"
 comptext-delta-mcp = "comptext_delta.mcp_stdio:main"
 comptext-delta-handoff = "comptext_delta.handoff:main"
 comptext-delta-receive = "comptext_delta.receive:main"
+comptext-delta-decide = "comptext_delta.receive:decision_main"
 comptext-delta-continuity = "comptext_delta.continuity:main"
 
 [tool.setuptools]

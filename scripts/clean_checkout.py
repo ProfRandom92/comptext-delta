@@ -20,9 +20,9 @@ ENV.pop("PYTHONPATH",None)
 ENV.pop("PYTHONHOME",None)
 
 
-def run(args, cwd, capture=False):
+def run(args, cwd, capture=False, check=True):
     return subprocess.run([str(x) for x in args], cwd=cwd,
-                          env=ENV, check=True, capture_output=capture, timeout=180)
+                          env=ENV, check=check, capture_output=capture, timeout=180)
 
 
 def main():
@@ -67,10 +67,19 @@ def main():
         view=json.loads(result.stdout)
         if not view["origin_verified"] or view["receipt"]["result"]["witness"]!="standard-hours":
             raise RuntimeError("installed E2E did not verify original")
+        decide = [binary/("comptext-delta-decide"+suffix),packet,"--subject",
+                  "museum:meteorite","--effective","13","--recorded","7","--show-status"]
+        verified = run([*decide,"--origin-source",sample,"--origin-head",ORIGIN],base,True)
+        if verified.stdout != result.stdout or b"status: origin_verified" not in verified.stderr:
+            raise RuntimeError("installed strict command differs from legacy strict receiver")
+        rejected = run(decide,base,True,check=False)
+        if rejected.returncode != 2 or rejected.stdout or b"status: rejected" not in rejected.stderr:
+            raise RuntimeError("installed strict command accepted missing origin")
         run([binary/("comptext-delta"+suffix),"--help"],base,True)
         print(json.dumps({"revision":actual,"wheel":wheel.name,
                           "wheel_sha256":sha256(wheel.read_bytes()).hexdigest(),
                           "installed_origin_verified":True,"witness":"standard-hours",
+                          "installed_decision_missing_origin_rejected":True,
                           "runtime_dependencies":"none"}))
 
 

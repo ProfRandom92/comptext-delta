@@ -50,15 +50,21 @@ def receive(packet, subject, effective, recorded, *, origin=None, expected_origi
             "receipt": replay(packet["data"], subject, effective, recorded)}
 
 
-def main():
-    parser = argparse.ArgumentParser(prog="python -m comptext_delta.receive")
+def _run_cli(*, strict):
+    prog = "comptext-delta-decide" if strict else "python -m comptext_delta.receive"
+    parser = argparse.ArgumentParser(prog=prog, description=(
+        "Verify a scoped projection against independently trusted origin evidence."
+        if strict else None))
     parser.add_argument("packet")
     parser.add_argument("--subject", required=True)
     parser.add_argument("--effective", required=True, type=int)
     parser.add_argument("--recorded", required=True, type=int)
     parser.add_argument("--origin-source")
     parser.add_argument("--origin-head")
-    parser.add_argument("--require-origin", action="store_true")
+    if strict:
+        parser.set_defaults(require_origin=True)
+    else:
+        parser.add_argument("--require-origin", action="store_true")
     parser.add_argument("--show-status", action="store_true",
                         help="report the verification status to stderr; JSON stdout is unchanged")
     args = parser.parse_args()
@@ -84,6 +90,15 @@ def main():
             print("comptext-delta status: rejected", file=sys.stderr)
         print(f"comptext-delta receive: {error}", file=sys.stderr)
         return 2
+
+
+def main():
+    return _run_cli(strict=False)
+
+
+def decision_main():
+    """Always require independent source verification; this grants no authority."""
+    return _run_cli(strict=True)
 
 
 if __name__ == "__main__":

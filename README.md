@@ -179,9 +179,14 @@ the expected scoped subset. For the shipped museum fixture, use
 The resulting receipt still identifies the **projection**, not the full source.
 This is source comparison, not authorship or authority verification.
 
-For automated consumers, add `--require-origin` to the receiver command:
-without both the original and an independent hash, it exits nonzero without a
-receipt. Diagnostic mode remains available for explicitly unverified inspection.
+For automation, use the installed `comptext-delta-decide` command with the
+same packet, query, `--origin-source` and `--origin-head` arguments shown above.
+It always requires origin verification and returns no receipt on failure;
+no opt-in flag is needed. The caller must obtain the origin hash independently
+of the handoff and use only a source it is permitted to read. A verified
+projection does not authenticate the sender or authorize any action.
+`comptext-delta-receive --require-origin` still works as before; diagnostic
+mode remains available for explicitly unverified inspection.
 See [the scoped agent handoff pilot](docs/scoped-agent-handoff-pilot.md).
 
 ## Development
