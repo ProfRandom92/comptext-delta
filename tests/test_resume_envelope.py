@@ -28,12 +28,12 @@ class ResumeEnvelopeTests(unittest.TestCase):
                     parsed = json.loads(got.stdout)
                     self.assertEqual(parsed, {
                         "schema": "comptext.delta.resume-envelope.v1",
-                        "snapshot_revision": SNAPSHOT,
+                        "represented_project_revision": SNAPSHOT,
                         "checkout_head_before_and_after": head,
                         "scope": "fixed_archive", "live_project_status": False,
                         "authorizes_action": False, "brief": json.loads(old.stdout),
                     })
-                    self.assertNotEqual(parsed["snapshot_revision"], parsed["checkout_head_before_and_after"])
+                    self.assertNotEqual(parsed["represented_project_revision"], parsed["checkout_head_before_and_after"])
 
     def test_wrong_profile_or_cutoff_never_emits_archive(self):
         for args in (("other",), ("build", "--recorded", "3")):

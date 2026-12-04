@@ -55,7 +55,7 @@ def main():
                 or brief["status"] != ("ready" if result.returncode == 0 else "blocked")):
             raise ValueError("archive briefing could not be tied to the expected inputs")
         envelope = {"schema": "comptext.delta.resume-envelope.v1",
-                    "snapshot_revision": REVISION, "checkout_head_before_and_after": checkout.decode("ascii"),
+                    "represented_project_revision": REVISION, "checkout_head_before_and_after": checkout.decode("ascii"),
                     "scope": "fixed_archive", "live_project_status": False,
                     "authorizes_action": False, "brief": brief}
         sys.stdout.write(json.dumps(envelope, ensure_ascii=True, sort_keys=True,
