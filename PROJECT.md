@@ -189,3 +189,6 @@ Next: test a multi-revision workflow against an equally maintained manifest.
 and replay projection tied 54/54 and five logical edits on synthetic corrections
 and retractions. No status-only API promotion. Next compare version-coherent
 evidence under equal, independently verifiable source information.
+
+[CTD-DOG-006](docs/review-continuity-results.md): scoped review binding and
+structural explanations validated against direct checks. No new core API.
