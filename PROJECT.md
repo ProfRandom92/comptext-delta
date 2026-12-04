@@ -206,3 +206,11 @@ files were introduced later (`c255a4d`); the baseline is not their Git
 revision. The brief identifies their contents by separate pins. It is not a live project-state
 query and carries no action authority. The ordinary output remains
 unchanged. See [the resume skill](skills/resume-delta-work/SKILL.md).
+
+## Context transfer gate
+
+[Transfer decision and counterevidence](docs/context-transfer-gates.md):
+fixed Resume has no route choices, and an unchanged archive can coexist with
+changes in the current Git workflow. Keep the route optimizer and shared
+dictionary out of production until an independently authored workload
+demonstrates a benefit against the maintained keyed baseline.
