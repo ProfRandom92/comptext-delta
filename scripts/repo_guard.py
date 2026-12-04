@@ -54,7 +54,17 @@ def path_problem(path):
     return None
 
 
+MEDIA_KIT_SHA256 = {
+    "branding/media-kit-v1/compy-final.webp": "b8259337232f3323cea0b8e2a2e4b5476cebc746551bb7ef23f430845ca28a22",
+    "branding/media-kit-v1/readme-motion.gif": "9105cb45786dd6b4eff5b9bf1d30047eed9cf29b761863031db58cd4d1d3eb90",
+}
+
+
 def content_problem(path, blob):
+    if path in MEDIA_KIT_SHA256:
+        if hashlib.sha256(blob).hexdigest() != MEDIA_KIT_SHA256[path]:
+            return "approved media kit checksum mismatch"
+        return None
     if path == MASTER and hashlib.sha256(blob).hexdigest() != MASTER_SHA:
         return "original branding master checksum mismatch"
     if path in IMAGE:

@@ -20,8 +20,15 @@ dd{margin:0;min-width:0}output{color:var(--gold);overflow-wrap:anywhere}
 .window-endpoint{padding:.75rem;border:1px solid #293e59;border-radius:.45rem;background:#05091a;min-width:0}
 .window-endpoint h3{margin:.25rem 0;color:var(--cyan);font-size:1rem}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}[hidden]{display:none}
-</style></head>
-<body><main><header><small>OFFLINE · THE INFINITE CONTEXT</small><h1>CompText Δ</h1>
+</style><style>
+:root{--compy-violet:#8B46E8;--compy-cyan:#24D9FF;--compy-gold:#F5C568;--compy-night:#080F24;--compy-white:#F4F7FF}
+body{background:var(--compy-night);color:var(--compy-white)}
+.compy-mark{display:flex;align-items:center;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--compy-violet);color:var(--compy-cyan)}
+.compy-mark img{inline-size:min(24vw,128px);height:auto;border-radius:.3rem}
+.compy-mark strong{color:var(--compy-gold)}
+</style>
+</head>
+<body><aside class="compy-mark" aria-label="CompText Delta"><img src="../branding/media-kit-v1/compy-final.webp" width="128" height="72" alt="Violet dragon, cyan phoenix and COMPY"><strong>COMPTEXT &#916; &times; COMPY &#8734;</strong></aside><main><header><small>OFFLINE · THE INFINITE CONTEXT</small><h1>CompText Δ</h1>
 <p>Research Command Center: rekonstruierter Zustand, Belege und aufgezeichnete Verarbeitungsschritte.</p>
 <label for="receipt">Receipt (V1/V2), Receiver-Export oder Zeitfenster als JSON öffnen · maximal 2 MiB</label>
 <input id="receipt" type="file" accept=".json,application/json">
