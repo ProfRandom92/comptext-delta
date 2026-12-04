@@ -27,7 +27,7 @@ def invoke(*args, capture=False, environment=None):
 
 
 def python_tests():
-    return invoke(sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-v").returncode
+    return invoke(sys.executable, "-I", "-S", "-B", str(ROOT / "scripts" / "run_python_tests.py")).returncode
 
 
 def node_tests():
