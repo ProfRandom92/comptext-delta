@@ -192,3 +192,8 @@ evidence under equal, independently verifiable source information.
 
 [CTD-DOG-006](docs/review-continuity-results.md): scoped review binding and
 structural explanations validated against direct checks. No new core API.
+
+[CTD-CTX-007/008](docs/context-payload-results.md): payloads beat full
+notes in a frozen fixture, but matched a keyed baseline byte-for-byte
+under the same row schema. Alternative evidence routes matched direct
+SQLite in 11 cases; keep composition outside the core.
