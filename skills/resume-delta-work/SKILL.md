@@ -32,3 +32,18 @@ description: Resume CompText Delta work from a separately pinned Git revision, s
    not native memory. Never ingest personal chats, tokens or secrets.
 5. If the machine is unavailable, inspect the approved repository evidence
    read-only. Do not start a paid run, transport or duplicate job.
+
+### When using the fixed archive
+
+Run `python -B scripts/resume_delta.py context --with-provenance` if you
+need to pass the historical briefing to another reader. This preserves the
+existing brief inside an envelope that explicitly marks
+`live_project_status: false`. Exit 3 still means blocked. The
+`represented_project_revision` identifies the project baseline described by
+the curated metadata. It is not the Git revision of the archive files,
+which were added after that baseline. The brief pins the actual source and
+contract content separately. The
+`checkout_head_before_and_after` only identifies the local Git HEAD observed
+at both ends of this command. It does not assert a clean worktree, remote
+freshness, authorized actions or current test status. Inspect the actual
+current repository separately before working from the briefing.

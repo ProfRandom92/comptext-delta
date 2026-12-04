@@ -197,3 +197,12 @@ structural explanations validated against direct checks. No new core API.
 notes in a frozen fixture, but matched a keyed baseline byte-for-byte
 under the same row schema. Alternative evidence routes matched direct
 SQLite in 11 cases; keep composition outside the core.
+
+## Local resume archive provenance
+
+The opt-in resume output wraps the same brief with the historical source
+baseline it describes and locally observed Git HEAD. The curated JSON
+files were introduced later (`c255a4d`); the baseline is not their Git
+revision. The brief identifies their contents by separate pins. It is not a live project-state
+query and carries no action authority. The ordinary output remains
+unchanged. See [the resume skill](skills/resume-delta-work/SKILL.md).
