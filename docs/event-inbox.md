@@ -4,8 +4,10 @@ This prototype does not implement a public endpoint or the OpenAI MCP Events tra
 
 ## Verify offline
 
+From the repository root, run the full Python suite, which includes the event inbox tests.
+
 ```sh
-python -B -m unittest discover -s tests -p test_event_inbox.py -v
+python -B scripts/validate.py python
 ```
 
 Closed envelope: publisher/key ID, configured audience, event ID, event kind, issued/expiry seconds, opaque artifact ID, SHA-256. A verified event is a claim by that publisher, not verification of the referenced artifact. Exact repeats first pass authentication and freshness checks; changed content with the same publisher/event ID is a conflict. Subscriptions are captured transactionally at acceptance; late changes do not backfill. Known types cover experiment completion, validation failure, checkpoints, Colab/CI status, runtime availability and research findings. No integration with any live producer yet.
