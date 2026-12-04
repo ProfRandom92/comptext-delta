@@ -2,6 +2,13 @@
 
 ![CompText Delta and COMPY Infinity: a violet dragon and cyan phoenix surround a gold-centered infinity loop, with Compy beneath the Delta mark.](branding/banners/readme-hero.jpg)
 
+<details>
+<summary>Play the official animated brand banner (silent)</summary>
+
+![CompText and COMPY brand reveal with violet, cyan and gold accents.](branding/media-kit-v1/readme-motion.gif)
+
+</details>
+
 **COMPTEXT Δ — The Infinite Context**
 
 **COMPY ∞ — Guardian of Knowledge**
