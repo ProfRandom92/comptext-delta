@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 152" role="img" aria-labelledby="title">
+<title id="title">ProfRandom92 — Engineered Intelligence</title>
+<rect width="680" height="152" rx="26" fill="#05091A"/>
+<defs><linearGradient id="arc"><stop stop-color="#AD79FF"/><stop offset=".5" stop-color="#FFCF82"/><stop offset="1" stop-color="#39E5FF"/></linearGradient></defs>
+<g transform="translate(12 12)">
+<rect x="4" y="4" width="120" height="120" rx="28" fill="#05091A" stroke="#263854" stroke-width="2"/>
+<path d="M64 49C50 49 43 33 29 33a16 16 0 0 0 0 32c14 0 21-16 35-16s21 16 35 16a16 16 0 0 0 0-32C85 33 78 49 64 49" fill="none" stroke="url(#arc)" stroke-width="6" stroke-linecap="round"/>
+<path d="M64 75l15 26H49Z" fill="none" stroke="#39E5FF" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="64" cy="49" r="4" fill="#FFCF82"/>
+</g>
+<text x="164" y="72" font-family="Segoe UI, Inter, sans-serif" font-weight="700" font-size="40" letter-spacing="2" fill="#F4F7FF">PROFRANDOM92</text>
+<text x="168" y="110" font-family="Segoe UI, Inter, sans-serif" font-size="18" letter-spacing="2.4" fill="#FFCF82">ENGINEERED INTELLIGENCE</text>
+</svg>

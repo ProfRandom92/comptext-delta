@@ -1,0 +1,12 @@
+{
+  "schema": "PR92-DNA/1.0",
+  "maintainer": "ProfRandom92",
+  "project": "CompText Delta",
+  "origin": "https://github.com/ProfRandom92/comptext-delta",
+  "signature": "PR92::∞::Δ",
+  "ascii": "PR92::INFINITY::DELTA",
+  "master": "branding/master/comptext-delta-compy-infinity.png",
+  "master_sha256": "18b2240cd3e889614dad301eabda794e9c2d365fa476af7dc66272ce23517d41",
+  "telemetry": false,
+  "license_grant": false
+}
