@@ -1,7 +1,7 @@
 # Developing CompText Δ
 
 Start with [AGENTS.md](AGENTS.md), [roadmap](docs/ROADMAP.md), [changelog](CHANGELOG.md)
-and [provenance](PROVENANCE.md). Stay in the private repository.
+and [provenance](PROVENANCE.md). Stay in the existing public development repository; keep private research outside it.
 
 ## Local quick start
 
@@ -40,7 +40,7 @@ Archive member equality alone is not full Wheel byte equality.
 
 ## CI, review and privacy
 
-Work on a topic branch and use a private PR. One reviewer checks the snapshot,
+Work on a topic branch and use a focused public-safe PR. One reviewer checks the snapshot,
 scope, golden outputs and secret scan. Review can be delegated independently
 for a documented local check; the repo does not claim server-enforced branch
 rules. Merge only the reviewed revision. For stages, run
@@ -55,8 +55,8 @@ attestation, not a spending control. Do not dispatch until a no-overage guard
 and sufficient included allowance are verified at the account level.
 [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 and [budget controls](https://docs.github.com/en/billing/how-tos/set-up-budgets).
-If a private project on the current plan cannot enforce required PR checks,
-continue the documented review gate rather than changing visibility or plan.
+If required PR checks cannot be enforced, continue the documented review gate
+rather than changing visibility or plan to bypass safeguards.
 
 ## Native task boundary
 

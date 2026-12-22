@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 315" width="880" height="315" role="img" aria-label="CompText Delta animated operator-pinned MCP security boundary: rejects caller path injection and out-of-horizon cutoffs, serves verified scoped receipts">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#121821"/>
+    </linearGradient>
+    <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#58a6ff"/>
+      <stop offset="50%" stop-color="#f85149"/>
+      <stop offset="100%" stop-color="#3fb950"/>
+    </linearGradient>
+    <filter id="glowBlue" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowRed" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowGreen" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+
+      .step-1 { opacity: 0; animation: s1 10s ease-out infinite; }
+      .step-2 { opacity: 0; animation: s2 10s ease-out infinite; }
+      .step-3 { opacity: 0; animation: s3 10s ease-out infinite; }
+      .step-4 { opacity: 0; animation: s4 10s ease-out infinite; }
+
+      .ray-red { stroke-dasharray: 85; stroke-dashoffset: 85; opacity: 0; animation: rayRed 10s ease-out infinite; }
+      .ray-green { stroke-dasharray: 85; stroke-dashoffset: 85; opacity: 0; animation: rayGreen 10s ease-out infinite; }
+      .loop-bar { stroke-dasharray: 852; stroke-dashoffset: 852; animation: loopProgress 10s linear infinite; }
+
+      @keyframes s1 { 0%, 3% { opacity: 0; } 10%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      @keyframes s2 { 0%, 24% { opacity: 0; } 31%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      @keyframes s3 { 0%, 48% { opacity: 0; } 55%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      @keyframes s4 { 0%, 68% { opacity: 0; } 75%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+
+      @keyframes rayRed { 0%, 24% { stroke-dashoffset: 85; opacity: 0; } 28% { opacity: 1; } 36%, 92% { stroke-dashoffset: 0; opacity: 1; } 97%, 100% { stroke-dashoffset: 85; opacity: 0; } }
+      @keyframes rayGreen { 0%, 58% { stroke-dashoffset: 85; opacity: 0; } 62% { opacity: 1; } 70%, 92% { stroke-dashoffset: 0; opacity: 1; } 97%, 100% { stroke-dashoffset: 85; opacity: 0; } }
+      @keyframes loopProgress { 0% { stroke-dashoffset: 852; opacity: 0.85; } 94% { stroke-dashoffset: 0; opacity: 0.85; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        .step-1, .step-2, .step-3, .step-4 { opacity: 1 !important; animation: none !important; }
+        .ray-red, .ray-green { stroke-dashoffset: 0 !important; opacity: 1 !important; animation: none !important; }
+        .loop-bar { display: none; }
+      }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="878" height="313" rx="14" fill="url(#bg)" stroke="#30363d" stroke-width="1.5"/>
+  <path d="M 1 15 Q 1 1 15 1 L 865 1 Q 879 1 879 15 L 879 38 L 1 38 Z" fill="#161b22"/>
+  <line x1="1" y1="38" x2="879" y2="38" stroke="#30363d" stroke-width="1"/>
+  <circle cx="22" cy="19.5" r="5" fill="#f85149"/>
+  <circle cx="40" cy="19.5" r="5" fill="#d29922"/>
+  <circle cx="58" cy="19.5" r="5" fill="#2ea043"/>
+  <text x="80" y="23.5" fill="#8b949e" font-size="11.5" class="mono">comptext-delta-mcp · read-only stdio · operator-pinned scope</text>
+
+  <rect x="692" y="10" width="170" height="19" rx="9.5" fill="#1f6feb" fill-opacity="0.16" stroke="#388bfd" stroke-width="1"/>
+  <text x="777" y="23" text-anchor="middle" fill="#79c0ff" font-size="10" font-weight="600" class="mono">PIN ONCE · QUERY SAFELY</text>
+
+  <!-- Step 1: Operator Pinning Box (Left) -->
+  <g class="step-1">
+    <rect x="22" y="56" width="248" height="224" rx="10" fill="#161b22" stroke="#388bfd" stroke-width="1.4"/>
+    <rect x="34" y="68" width="224" height="22" rx="5" fill="#1f6feb" fill-opacity="0.18"/>
+    <text x="146" y="83" text-anchor="middle" fill="#79c0ff" font-size="10.5" font-weight="700" class="mono">1. OPERATOR STARTUP PIN</text>
+
+    <text x="36" y="112" fill="#8b949e" font-size="9.5" class="mono">ORIGIN SOURCE</text>
+    <text x="36" y="127" fill="#e6edf3" font-size="10.5" class="mono">examples/museum.json</text>
+
+    <text x="36" y="151" fill="#8b949e" font-size="9.5" class="mono">SHA-256 ANCHOR</text>
+    <text x="36" y="166" fill="#79c0ff" font-size="10" class="mono">c01202d6...89556ca</text>
+
+    <text x="36" y="190" fill="#8b949e" font-size="9.5" class="mono">LOCKED SCOPE</text>
+    <text x="36" y="205" fill="#e6edf3" font-size="10" class="mono">subject: museum:meteorite</text>
+    <text x="36" y="220" fill="#e6edf3" font-size="10" class="mono">effective: 13 · through: 7</text>
+
+    <rect x="34" y="238" width="224" height="30" rx="6" fill="#238636" fill-opacity="0.16" stroke="#2ea043" stroke-width="1"/>
+    <text x="146" y="257" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="700" class="mono">✓ Verified before MCP init</text>
+  </g>
+
+  <!-- Vertical Shield Wall (Center) -->
+  <line x1="346" y1="56" x2="346" y2="280" stroke="#30363d" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="292" y="148" width="108" height="38" rx="8" fill="#0d1117" stroke="#a371f7" stroke-width="1.4" filter="url(#glowBlue)"/>
+  <text x="346" y="165" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="700" class="mono">STDIO GUARD</text>
+  <text x="346" y="179" text-anchor="middle" fill="#8b949e" font-size="9" class="mono">only {recorded}</text>
+
+  <!-- Right Top: Blocked Attack / Out-of-Scope Calls -->
+  <g class="step-2">
+    <rect x="424" y="56" width="434" height="104" rx="10" fill="#da3633" fill-opacity="0.1" stroke="#f85149" stroke-width="1.2"/>
+    <text x="440" y="77" fill="#f85149" font-size="11" font-weight="700" class="mono">✗ UNTRUSTED CALLER ATTEMPTS (REJECTED FAIL-CLOSED)</text>
+    <text x="440" y="99" fill="#c9d1d9" font-size="10" class="mono">→ {"source": "other.json", "recorded": 7}</text>
+    <text x="738" y="99" fill="#ffa198" font-size="10" font-weight="700" class="mono">BLOCKED (schema)</text>
+    <text x="440" y="121" fill="#c9d1d9" font-size="10" class="mono">→ {"recorded": 99}  (beyond --through 7)</text>
+    <text x="738" y="121" fill="#ffa198" font-size="10" font-weight="700" class="mono">ERROR (no receipt)</text>
+    <text x="440" y="145" fill="#8b949e" font-size="9.5" class="mono">Caller cannot override paths, hashes, subjects, or horizon bounds.</text>
+  </g>
+  <line x1="424" y1="108" x2="354" y2="152" stroke="#f85149" stroke-width="2" class="ray-red"/>
+
+  <!-- Right Bottom: Valid Scoped Call -->
+  <g class="step-3">
+    <rect x="424" y="176" width="434" height="104" rx="10" fill="#238636" fill-opacity="0.12" stroke="#2ea043" stroke-width="1.2"/>
+    <text x="440" y="197" fill="#3fb950" font-size="11" font-weight="700" class="mono">✓ VALID SCOPED TOOL CALL · verified_handoff</text>
+    <text x="440" y="218" fill="#e6edf3" font-size="10.5" class="mono">→ {"recorded": 7}</text>
+  </g>
+  <line x1="424" y1="224" x2="354" y2="182" stroke="#3fb950" stroke-width="2" class="ray-green"/>
+
+  <g class="step-4">
+    <rect x="440" y="229" width="402" height="39" rx="6" fill="#0d1117" stroke="#2ea043" stroke-width="1"/>
+    <text x="452" y="246" fill="#7ee787" font-size="10" class="mono">receipt.result: PRESENT · witness: standard-hours</text>
+    <text x="452" y="261" fill="#3fb950" font-size="10" font-weight="700" class="mono">origin_verified: true · scope: scoped_projection</text>
+  </g>
+
+  <text x="440" y="296" text-anchor="middle" fill="#6e7681" font-size="9.5" class="mono">No Network Listener · No Hosted Plugin · Start New Process for New Snapshot</text>
+  <line x1="14" y1="306" x2="866" y2="306" stroke="#21262d" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="14" y1="306" x2="866" y2="306" stroke="url(#progressGrad)" stroke-width="2.5" stroke-linecap="round" class="loop-bar"/>
+</svg>

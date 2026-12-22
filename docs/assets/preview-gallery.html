@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CompText Δ — Visuals &amp; Animations Gallery</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      padding: 40px 24px 72px;
+      background: #010409;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    .sub { color: #8b949e; margin: 0 0 36px; font-size: 15px; }
+    .card {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0 0 14px; color: #8b949e; font-size: 13.5px; }
+    .card img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    pre {
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      color: #79c0ff;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>CompText Δ — Animated Visuals Suite</h1>
+    <p class="sub">Offline-first, zero-JS animated SVGs with <code>prefers-reduced-motion</code> support. These are schematic summaries of checked synthetic fixtures, not literal CLI transcripts or release attestations.</p>
+
+    <div class="card">
+      <h2>1. Bitemporal Replay &amp; Retraction Verification</h2>
+      <p>Animation for the Why Δ? section of <code>README.md</code> — shows Cutoff 2 → 4 → 7, retraction strike-through, and SHA-256 origin anchor.</p>
+      <img src="bitemporal-replay.svg" alt="Bitemporal Replay" />
+      <pre>&lt;img src="docs/assets/bitemporal-replay.svg" alt="CompText Delta bitemporal replay" width="880" /&gt;</pre>
+    </div>
+
+    <div class="card">
+      <h2>2. Fail-Closed Context Compiler</h2>
+      <p>For the Context Compiler section — Day 5 blocker suppresses all operational text (zero note-text bytes; blocker metadata remains), Day 7 retraction restores all three required notes.</p>
+      <img src="fail-closed-compiler.svg" alt="Fail-Closed Context Compiler" />
+      <pre>&lt;img src="docs/assets/fail-closed-compiler.svg" alt="CompText Delta fail-closed context compiler" width="880" /&gt;</pre>
+    </div>
+
+    <div class="card">
+      <h2>3. Operator-Pinned Local Stdio MCP</h2>
+      <p>For the MCP Security section — shows startup pinning, rejection of caller path/horizon injection, and verified scoped receipts.</p>
+      <img src="operator-pinned-mcp.svg" alt="Operator-Pinned MCP" />
+      <pre>&lt;img src="docs/assets/operator-pinned-mcp.svg" alt="CompText Delta operator-pinned MCP" width="880" /&gt;</pre>
+    </div>
+
+    <div class="card">
+      <h2>4. Cross-Runtime Parity (Python ↔ Node.js)</h2>
+      <p>For the Validation / Verification section — zero-dependency Python and standalone Node verifiers converging on identical SHA-256 receipt heads.</p>
+      <img src="cross-runtime-parity.svg" alt="Cross-Runtime Parity" />
+      <pre>&lt;img src="docs/assets/cross-runtime-parity.svg" alt="CompText Delta cross-runtime parity" width="880" /&gt;</pre>
+    </div>
+
+    <div class="card">
+      <h2>5. Dual-Pinned Snapshot Comparison</h2>
+      <p>For the Snapshot Compare section — <code>sources_changed</code>, <code>prior_history</code> audit, and <code>window_events</code> round-trip detection.</p>
+      <img src="snapshot-compare.svg" alt="Snapshot Comparison" />
+      <pre>&lt;img src="docs/assets/snapshot-compare.svg" alt="CompText Delta snapshot comparison" width="880" /&gt;</pre>
+    </div>
+  </div>
+</body>
+</html>

@@ -8,9 +8,9 @@
 
 **Reconstruct what was true, what was known at the time, and which records support the answer.** CompText Δ is a model-independent, offline toolkit for bitemporal replay and verifiable handoffs.
 
-[Quickstart](#quickstart) · [Interfaces](#interfaces) · [Trust model](#trust-model) · [Validation](#validation) · [Roadmap](docs/ROADMAP.md)
+[Quickstart](#quickstart) · [Interfaces](#interfaces) · [Trust model](#trust-model) · [Validation](#validation) · [Visual guide](docs/visuals.md) · [Roadmap](docs/ROADMAP.md)
 
-> **Private development repository.** Run locally with synthetic examples. Nothing here implies a public release, registered plugin, hosted deployment, or hosted CI result.
+> **Public development repository.** Run locally with synthetic examples. Public source visibility is not an open-source license, a packaged release, a registered plugin, a hosted deployment, or a hosted CI result.
 
 ## Why Δ?
 
@@ -21,6 +21,10 @@ A normal snapshot can tell you the latest status. It cannot necessarily tell you
 - **Witness:** Which assertion supports the returned state? What evidence or recorded retraction explains the result?
 
 Replay one subject at two cutoffs to explain a change, export only the evidence needed for a handoff, or verify a received projection against the original source. None of these tasks requires a model, API key, or network connection.
+
+![Bitemporal replay of the synthetic museum fixture: cutoff 2 PRESENT, cutoff 4 ABSENT, cutoff 7 PRESENT after retraction.](docs/assets/bitemporal-replay.svg)
+
+*Illustration of the series and window queries; the complete runnable commands and independent pins follow. See the [accessible visual guide](docs/visuals.md).*
 
 ## Quickstart
 
@@ -99,6 +103,10 @@ The installed command is `comptext-delta-compile-context`.
 See [inputs, safeguards and comparison](docs/context-compiler.md).
 This is an offline context compiler, not an executor or an access-policy engine.
 
+![Fail-closed compiler: day 5 blocks route with no note text, day 7 restores three required notes.](docs/assets/fail-closed-compiler.svg)
+
+*The diagram summarizes the checked museum example; blocker metadata is still emitted.*
+
 ## Interfaces
 
 | Interface | Use it for | Boundary |
@@ -121,6 +129,10 @@ python -B -m comptext_delta.mcp_stdio --scoped-packet $packet --origin-source $s
 
 The server verifies the configured packet against the full source before initialization. It exposes only `verified_handoff` with arguments such as `{"recorded":7}`. Callers cannot choose file paths, hashes, subjects, or effective dates. A cutoff beyond the operator's bound returns an error without a receipt. Start a new process to use a new snapshot.
 
+![Operator-pinned local MCP: startup verification, rejection of caller scope overrides, and verified scoped response.](docs/assets/operator-pinned-mcp.svg)
+
+*Illustrative response fields, not literal MCP wire output. Integrity verification does not grant authorization.*
+
 Legacy fixture interfaces are independent: `--fixture examples/synthetic.json` offers `replay` (V1); `--event-version v2 --fixture examples/intervals.json` offers `replay_intervals` (V2). Each takes `subject`, `effective`, and `recorded`, with the fixture still chosen by the local operator.
 
 ### Replay and check from source
@@ -141,6 +153,10 @@ Cross-runtime verification from the repository root:
 node tools/verify-receipt.mjs examples/synthetic.receipt.json examples/synthetic.json --head 567972544dd78fe9bfabe403dbc18955da0f394a7417a004086033edc74a8ce6
 node tools/verify-intervals.mjs examples/intervals.receipt.json examples/intervals.json --head 9c41a8bb8f58b7f5fd5d04a013b28cd4ce53a7ca8375bb779da6c1df6a49f20a
 ~~~
+
+![Cross-runtime receipt verification: Python and standalone Node.js check the same trusted V2 fixture head.](docs/assets/cross-runtime-parity.svg)
+
+*Illustration of the pinned synthetic V2 receipt; not a new performance benchmark.*
 
 For a Git-pinned **V1** handoff, use `node tools/verify-handoff.mjs --revision PINNED_GIT_SHA --head TRUSTED_RECEIPT_SHA --receipt examples/synthetic.receipt.json --source examples/synthetic.json`. It checks the exact local revision and reads evidence from its committed blobs, not mutable working-tree paths. It does not check remote freshness.
 
@@ -167,6 +183,10 @@ old and new paths and their respective trusted hashes. This example reports:
 | `prior_history` | Added, removed or modified applicable IDs at the **old** knowledge cutoff. | All three lists empty. |
 | `window_events` | Applicable events from the **new** journal, after the old cutoff through the new one. | `gallery-service`, then `cancel-service`. |
 | `before` / `after` | Winning state and witness, old then new, at a fixed effective date. | Both `PRESENT`, witness `standard-hours`. |
+
+![Snapshot comparison: identical source pins and endpoint states, no prior-history changes, two events in the window.](docs/assets/snapshot-compare.svg)
+
+*The example compares cutoffs within the same canonical source; the event window exposes a round-trip.*
 
 Invalid pins, malformed sources or reversed cutoffs produce exit code 2 with no
 JSON. This checks equality against supplied references, not source identity,
